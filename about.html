@@ -5,26 +5,50 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>About | Khayyam Enterprises</title>
 <meta name="description" content="Khayyam Enterprises, a group of family businesses in Karachi: property, flour supply, bakeries and research consultancy.">
+<meta name="theme-color" content="#dbe7ef">
+<link rel="icon" href="images/logo-mark.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="about">
+<a class="skip" href="#main">Skip to content</a>
+<canvas id="blocks" aria-hidden="true"></canvas>
 <header>
-  <div class="nav">
-    <a class="logo" href="index.html">KHAYYAM <span>ENTERPRISES</span></a>
-    <nav>
-      <a href="index.html">Home</a>
-      <a href="about.html" class="active">About</a>
-      <a href="businesses.html">Our Businesses</a>
-      <a href="contact.html">Contact</a>
-    </nav>
-  </div>
+  <a class="brand" href="index.html" aria-label="Khayyam Enterprises, home"><img src="images/logo-mark.svg" alt="" width="77" height="38"><span>Khayyam Enterprises</span></a>
+  <nav aria-label="Main">
+    <a href="index.html">Home</a>
+    <a href="about.html" aria-current="page">About</a>
+    <a href="businesses.html">Businesses</a>
+    <a href="contact.html">Contact</a>
+  </nav>
 </header>
-<main>
-  <h2>About us</h2>
-  <p>Khayyam Enterprises is a family-run business based in Karachi.</p>
-  <p>The consultancy side of the business draws on academic expertise in research methods, statistics, marketing and management.</p>
-  <p>Alongside the consultancy, the family runs three trading businesses: property in DHA, flour supply to bakeries, and the Khayyam bakeries.</p>
+<main id="main">
+<section class="part" data-stage="logo">
+  <div class="words">
+    <h1 data-stretch>A family <br>business</h1>
+    <p>Khayyam Enterprises is a family-run business based in Karachi.</p>
+  </div>
+</section>
+<section class="part" data-stage="data">
+  <div class="words">
+    <h2 data-stretch>Research <br>expertise</h2>
+    <p>The consultancy side of the business draws on academic expertise in research methods, statistics, marketing and management.</p>
+  </div>
+</section>
+<section class="part" data-stage="city">
+  <div class="words">
+    <h2 data-stretch>Three trading <br>businesses</h2>
+    <p>Alongside the consultancy, the family runs three trading businesses: property in DHA, flour supply to bakeries, and the Khayyam bakeries.</p>
+    <a class="go" href="businesses.html">See all four businesses</a>
+  </div>
+</section>
 </main>
-<footer>&copy; 2026 Khayyam Enterprises, Karachi, Pakistan</footer>
+<footer>
+  <p>&copy; 2026 Khayyam Enterprises, Karachi, Pakistan</p>
+  <button class="pause" type="button" hidden>Pause motion</button>
+</footer>
+<script src="js/logo-grid.js"></script>
+<script src="js/blocks.js"></script>
+<script src="js/site.js"></script>
 </body>
 </html>

@@ -5,27 +5,62 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Our Businesses | Khayyam Enterprises</title>
 <meta name="description" content="Khayyam Enterprises, a group of family businesses in Karachi: property, flour supply, bakeries and research consultancy.">
+<meta name="theme-color" content="#dbe7ef">
+<link rel="icon" href="images/logo-mark.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="businesses">
+<a class="skip" href="#main">Skip to content</a>
+<canvas id="blocks" aria-hidden="true"></canvas>
 <header>
-  <div class="nav">
-    <a class="logo" href="index.html">KHAYYAM <span>ENTERPRISES</span></a>
-    <nav>
-      <a href="index.html">Home</a>
-      <a href="about.html">About</a>
-      <a href="businesses.html" class="active">Our Businesses</a>
-      <a href="contact.html">Contact</a>
-    </nav>
-  </div>
+  <a class="brand" href="index.html" aria-label="Khayyam Enterprises, home"><img src="images/logo-mark.svg" alt="" width="77" height="38"><span>Khayyam Enterprises</span></a>
+  <nav aria-label="Main">
+    <a href="index.html">Home</a>
+    <a href="about.html">About</a>
+    <a href="businesses.html" aria-current="page">Businesses</a>
+    <a href="contact.html">Contact</a>
+  </nav>
 </header>
-<main>
-  <h2>Our businesses</h2>
-  <div class="business"><img src="images/construction.svg" alt="Building drawing"><div><h3>Khayyam Construction &amp; Real Estate</h3><p>We buy and sell plots in DHA Karachi, help buyers find the right plot, and build commercial buildings. Some buildings are our own projects and some are built for clients.</p></div></div>
-  <div class="business"><img src="images/trader.svg" alt="Flour sack drawing"><div><h3>Khayyam Trader</h3><p>We supply maida (fine flour) to bakeries across Karachi from well-known flour mills, with weekly billing.</p></div></div>
-  <div class="business"><img src="images/bakery.svg" alt="Bread drawing"><div><h3>Khayyam Bakery</h3><p>A chain of bakeries under the Khayyam name in Karachi.</p></div></div>
-  <div class="business"><img src="images/consultancy.svg" alt="Chart drawing"><div><h3>Khayyam Consultancy</h3><p>We do statistical analysis and research work for companies and researchers, including training staff in research methods. We also help PhD and MPhil researchers analyse their data in SPSS, SmartPLS, AMOS, EViews and R.</p></div></div>
+<main id="main">
+<div class="picker" data-picker>
+  <div class="words">
+    <h1>Our businesses</h1>
+    <div class="tabs" role="tablist" aria-label="Choose a business" aria-orientation="vertical">
+      <button role="tab" id="tab-construction" data-id="construction" aria-controls="construction-panel" aria-selected="false" type="button">Construction &amp; Real Estate</button>
+      <button role="tab" id="tab-trader" data-id="trader" aria-controls="trader-panel" aria-selected="false" type="button">Trader</button>
+      <button role="tab" id="tab-bakery" data-id="bakery" aria-controls="bakery-panel" aria-selected="false" type="button">Bakery</button>
+      <button role="tab" id="tab-consultancy" data-id="consultancy" aria-controls="consultancy-panel" aria-selected="false" type="button">Consultancy</button>
+    </div>
+    <section class="panel" role="tabpanel" id="construction-panel" aria-labelledby="tab-construction" data-id="construction" data-stage="city">
+      <h2>Khayyam Construction &amp; Real Estate</h2>
+      <p>We buy and sell plots in DHA Karachi, help buyers find the right plot, and build commercial buildings. Some buildings are our own projects and some are built for clients.</p>
+      <!-- Photo slot: when images/photos/construction.jpg is ready, add <img src="images/photos/construction.jpg" alt="..."> here -->
+    </section>
+    <section class="panel" role="tabpanel" id="trader-panel" aria-labelledby="tab-trader" data-id="trader" data-stage="flour">
+      <h2>Khayyam Trader</h2>
+      <p>We supply maida (fine flour) to bakeries across Karachi from well-known flour mills, with weekly billing.</p>
+      <!-- Photo slot: when images/photos/trader.jpg is ready, add <img src="images/photos/trader.jpg" alt="..."> here -->
+    </section>
+    <section class="panel" role="tabpanel" id="bakery-panel" aria-labelledby="tab-bakery" data-id="bakery" data-stage="bread">
+      <h2>Khayyam Bakery</h2>
+      <p>A chain of bakeries under the Khayyam name in Karachi.</p>
+      <!-- Photo slot: when images/photos/bakery.jpg is ready, add <img src="images/photos/bakery.jpg" alt="..."> here -->
+    </section>
+    <section class="panel" role="tabpanel" id="consultancy-panel" aria-labelledby="tab-consultancy" data-id="consultancy" data-stage="data">
+      <h2>Khayyam Consultancy</h2>
+      <p>We do statistical analysis and research work for companies and researchers, including training staff in research methods. We also help PhD and MPhil researchers analyse their data in SPSS, SmartPLS, AMOS, EViews and R.</p>
+      <!-- Photo slot: when images/photos/consultancy.jpg is ready, add <img src="images/photos/consultancy.jpg" alt="..."> here -->
+    </section>
+  </div>
+</div>
 </main>
-<footer>&copy; 2026 Khayyam Enterprises, Karachi, Pakistan</footer>
+<footer>
+  <p>&copy; 2026 Khayyam Enterprises, Karachi, Pakistan</p>
+  <button class="pause" type="button" hidden>Pause motion</button>
+</footer>
+<script src="js/logo-grid.js"></script>
+<script src="js/blocks.js"></script>
+<script src="js/site.js"></script>
 </body>
 </html>
