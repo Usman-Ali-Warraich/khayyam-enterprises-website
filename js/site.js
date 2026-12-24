@@ -1,4 +1,4 @@
-/* Connects the page to the blocks: scrolling, picking a business, pointer, pause button. */
+/* Connects the page to the blocks: scrolling, the home page logos, picking a business, pointer, pause button. */
 (function () {
   "use strict";
   var root = document.documentElement, canvas = document.getElementById("blocks");
@@ -13,9 +13,15 @@
   var sections = [].slice.call(document.querySelectorAll("[data-stage]"));
   var picker = document.querySelector("[data-picker]");
   var header = document.querySelector("header"), pause = document.querySelector(".pause");
-  var names = ["land"], home = !!document.querySelector(".hero"), pos = 0, goal = 1, inkNow = "";
+  var hub = document.querySelector(".hub"), spot = hub && hub.querySelector(".hub-stage");
+  var names = ["land"], pos = 0, goal = 1, inkNow = "";
   sections.forEach(function (s) { names.push(s.dataset.stage); });
   B.warm(names);
+  // coming from the home page, where the blocks already built this business
+  try {
+    var came = JSON.parse(sessionStorage.getItem("khayyam-blocks") || "null"); sessionStorage.removeItem("khayyam-blocks");
+    if (came && came.stage === names[1]) { pos = 1; time = came.time; }
+  } catch (e) {}
 
   /* ----- scrolling pages: position runs 1, 2, 3 ... one step per section ----- */
   function scrollGoal() {
@@ -27,8 +33,17 @@
     return g;
   }
 
-  /* ----- picker page: one shape rebuilds straight into the next ----- */
-  var from = "land", to = names[1], run = 0, next = null;
+  /* ----- one shape rebuilds straight into the next (home page logos, picker page) ----- */
+  var from = "land", to = names[1], run = 0, want = to;
+  function rebuild(dt, secs) {
+    if (still) { from = to = want; run = 1; return; }
+    if (run >= 1 && to !== want) { from = to; to = want; run = 0; }
+    else if (run <= 0 && from !== want) to = want;
+    var dir = to === want ? 1 : from === want ? -1 : run > 0.5 ? 1 : -1;
+    run = Math.max(0, Math.min(1, run + dir * dt / secs * (to === want || from === want ? 1 : 2.4)));
+  }
+  function settled(name) { return (run >= 1 && to === name) || (run <= 0 && from === name); }
+
   function pick(id, focus) {
     var tabs = [].slice.call(picker.querySelectorAll("[role=tab]"));
     var tab = tabs.filter(function (t) { return t.dataset.id === id; })[0] || tabs[0];
@@ -39,7 +54,7 @@
     });
     if (focus) tab.focus();
     var stage = document.getElementById(tab.getAttribute("aria-controls")).dataset.stage;
-    if (stage !== to || next) next = stage;
+    want = stage;
     ink(stage); dirty = true;
   }
   if (picker) {
@@ -54,25 +69,75 @@
       history.replaceState(null, "", "#" + t.dataset.id); pick(t.dataset.id, true);
     });
     addEventListener("hashchange", function () { pick(location.hash.slice(1)); });
-    pick(location.hash.slice(1)); if (next) { to = next; next = null; }
+    pick(location.hash.slice(1));
+    to = want;
+  }
+
+  /* ----- home page: pointing at a company puts its picture behind the logo, a click builds its business ----- */
+  var leaving = null, went = false, tagline = hub && hub.querySelector(".line"), said = tagline && tagline.textContent;
+  if (hub) {
+    var links = [].slice.call(hub.querySelectorAll("[data-hub]"));
+    var point = function (a) {
+      if (leaving) return;
+      want = a ? "logo-" + a.dataset.hub : "logo"; dirty = true;
+      links.forEach(function (l) { l.classList.toggle("dim", !!a && l !== a); });
+      tagline.textContent = a ? a.dataset.line : said;
+    };
+    B.warm(links.map(function (a) { return "logo-" + a.dataset.hub; }));
+    links.forEach(function (a) {
+      a.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") point(a); });
+      a.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") point(null); });
+      a.addEventListener("focus", function () { if (a.matches(":focus-visible")) point(a); });
+      a.addEventListener("blur", function () { point(null); });
+      a.addEventListener("click", function (e) {
+        if (went || still || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault(); if (leaving) return;
+        leaving = a; want = a.dataset.to; pushAim = 0; hub.classList.add("leaving"); ink(want);
+        if (pos > 1) { pos = 1; }
+      });
+    });
+    addEventListener("pageshow", function (e) { // back button: put the home page together again
+      if (!e.persisted) return;
+      leaving = null; went = false; hub.classList.remove("leaving"); point(null); from = to = want = "logo"; run = 1;
+    });
+    from = to = want = "logo"; run = 1;
   }
 
   function ink(stage) { if (stage !== inkNow) { inkNow = stage; root.dataset.on = stage; } }
 
+  var hubShift = [0, 0], hubZoom = 1;
   function layout() {
     B.shift = wide.matches ? [0.42, 0] : [0, 0.36];
     B.zoom = wide.matches ? 1.5 : 1.05;
+    if (spot) { // the big logo stands exactly where the page leaves room for it
+      var r = spot.getBoundingClientRect(), H = canvas.clientHeight || innerHeight, W = innerWidth, y = r.top + scrollY;
+      var unit = Math.min(r.height / 22, r.width / 43);
+      hubZoom = H / unit * Math.min(W / H, 1.7) / 47;
+      hubShift = [(r.left + r.width / 2) / W * 2 - 1, 1 - (y + r.height / 2) / H * 2];
+    }
     B.resize(); dirty = true;
   }
 
   function frame(now) {
     requestAnimationFrame(frame);
     var dt = Math.min(0.05, (now - last) / 1000 || 0), raw = now - last; last = now;
-    var a, b, t, moving;
-    if (picker) {
-      if (run < 1) run = still ? 1 : Math.min(1, run + dt / (next ? 0.7 : 1.7));
-      if (run >= 1 && next) { from = to; to = next; next = null; run = still ? 1 : 0; dirty = true; }
-      a = from; b = to; t = run; moving = run < 1;
+    var a, b, t, moving, c = 0; // c: how far the camera is on the home page's opening screen
+    if (hub) {
+      goal = scrollGoal();
+      if (pos >= 0.8 || still) hub.classList.add("open");
+      if (goal > 1.02 && !leaving && want !== "logo") point(null);
+    }
+    if (leaving || (hub && pos === 1 && (goal <= 1.02 || !settled("logo")) && !(want === "logo" && settled("logo")))) {
+      rebuild(dt, leaving ? 1.5 : 0.95);
+      a = from; b = to; t = run; moving = !settled(want); c = 1;
+      if (leaving && b === want) { var q = Math.min(1, run * 1.3); c = 1 - q * q * (3 - 2 * q); }
+      if (leaving && !went && settled(want)) {
+        try { sessionStorage.setItem("khayyam-blocks", JSON.stringify({ stage: want, time: time })); } catch (e) {}
+        went = true; leaving.click();
+      }
+    } else if (picker) {
+      rebuild(dt, 1.7);
+      a = from; b = to; t = run; moving = !settled(want);
     } else {
       goal = scrollGoal();
       if (still) { goal = Math.round(goal); if (pos !== goal) dirty = true; pos = goal; }
@@ -82,6 +147,7 @@
       var i = Math.min(names.length - 2, Math.floor(pos)); t = pos - i;
       a = names[i]; b = names[i + 1]; moving = pos !== goal;
       ink(names[Math.max(1, Math.round(pos))]);
+      if (hub) c = Math.max(0, Math.min(1, 2 - pos));
       // headings widen as their section is built
       sections.forEach(function (s, n) {
         // words fade out as they leave, so they never run under the menu
@@ -95,11 +161,10 @@
     if (still && !dirty && !moving) return;
     if (!still) time += dt;
     ptr[0] += (aim[0] - ptr[0]) * 0.08; ptr[1] += (aim[1] - ptr[1]) * 0.08; push += (pushAim - push) * 0.08;
-    // on the opening screen the logo stands in the middle, above the name
-    var c = home && pos < 2 ? Math.min(1, 2 - pos) : 0, sx = B.shift.slice();
-    B.shift = [sx[0] * (1 - c), sx[1] + (wide.matches ? 0.3 * c : -0.06 * c)];
+    var sx = B.shift, sz = B.zoom;
+    if (c) { B.shift = [sx[0] + (hubShift[0] - sx[0]) * c, sx[1] + (hubShift[1] - sx[1]) * c]; B.zoom = sz + (hubZoom - sz) * c; }
     B.draw(a, b, t, { time: time, ptr: still ? [0, 0] : ptr, push: still ? 0 : push, still: still });
-    B.shift = sx; dirty = false;
+    B.shift = sx; B.zoom = sz; dirty = false;
     // drop the resolution on slower devices
     if (++shown > 40 && !still) { slow = raw > 30 ? slow + 1 : Math.max(0, slow - 1); if (slow > 25) { slow = 0; B.lighter(); } }
   }
@@ -120,6 +185,7 @@
   calm.addEventListener("change", function () { setStill(calm.matches); });
   setStill(still);
   layout();
+  if (document.fonts) document.fonts.ready.then(layout);
   if (scrollY > innerHeight * 0.5) pos = scrollGoal();
   requestAnimationFrame(frame);
 })();

@@ -1,6 +1,6 @@
 /* Khayyam Enterprises: one set of blocks that rebuilds itself into each business.
    Plain WebGL2, no libraries. Shapes are made in the "shapes" section below.
-   Pages drive it through data-stage="logo|city|flour|bread|data" in the HTML. */
+   Pages drive it through data-stage="..." in the HTML, using the names in STAGES. */
 (function () {
   "use strict";
 
@@ -8,15 +8,30 @@
   var STRIDE = 10; // x y z, sx sy sz, r g b, flag
 
   /* ---------- colours and camera for each shape ---------- */
+  // Backgrounds and company colours are the variables at the top of style.css.
   // view: turn, tilt, size (bigger number = further away), look-at height
   var STAGES = {
-    land:  { bg: "#dbe7ef", shade: "#c3d3df", view: [0.0, 0.16, 47, 10.5] },
-    logo:  { bg: "#dbe7ef", shade: "#c3d3df", view: [0.0, 0.10, 47, 10.5] },
-    city:  { bg: "#c9d6dc", shade: "#adbdc6", view: [0.62, 0.46, 59, 6.0] },
-    flour: { bg: "#2f659b", shade: "#245380", view: [-0.42, 0.24, 43, 7.5] },
-    bread: { bg: "#e2a342", shade: "#c68525", view: [0.62, 0.40, 40, 4.0] },
-    data:  { bg: "#0f2a45", shade: "#0a1f35", view: [0.72, 0.46, 50, 5.0] }
+    land:   { bg: "--haze", view: [0.0, 0.16, 47, 10.5] },
+    logo:   { bg: "--haze", view: [0.0, 0.10, 47, 10.5] },
+    "logo-construction": { bg: "--construction-pale", view: [0.0, 0.10, 47, 10.5] },
+    "logo-trader":       { bg: "--trader-pale", view: [0.0, 0.10, 47, 10.5] },
+    "logo-bakery":       { bg: "--bakery-pale", view: [0.0, 0.10, 47, 10.5] },
+    "logo-consultancy":  { bg: "--consultancy-pale", view: [0.0, 0.10, 47, 10.5] },
+    city:   { bg: "--construction-bg", view: [0.62, 0.46, 59, 6.0] },
+    "city-crane":  { shape: "city", bg: "--construction-bg", view: [1.15, 0.20, 42, 9.0] },
+    flour:  { bg: "--trader-bg", view: [-0.42, 0.24, 43, 7.5] },
+    "flour-sacks": { shape: "flour", bg: "--trader-bg", view: [0.6, 0.42, 43, 8.5] },
+    cake:   { bg: "--bakery-bg", view: [0.45, 0.30, 43, 8.0] },
+    pastry: { bg: "--bakery-bg", view: [-0.38, 0.62, 41, 2.0] },
+    model:  { bg: "--consultancy-bg", view: [0.34, 0.20, 47, 9.0] },
+    fit:    { bg: "--consultancy-bg", view: [0.58, 0.34, 46, 6.5] },
+    data:   { bg: "--consultancy-bg", view: [0.72, 0.46, 50, 5.0] }
   };
+
+  // the same logos, standing a little further back, at the end of each company page
+  ["construction", "trader", "bakery", "consultancy"].forEach(function (k) {
+    STAGES["logo-" + k + "-end"] = { shape: "logo-" + k, bg: "--" + k + "-pale", view: [0.0, 0.10, 54, 10.5] };
+  });
 
   /* ---------- helpers ---------- */
   function rng(seed) {
@@ -28,6 +43,7 @@
     };
   }
   function hex(h) {
+    if (h.slice(0, 2) === "--") h = getComputedStyle(document.documentElement).getPropertyValue(h).trim();
     var n = parseInt(h.slice(1), 16);
     return [(n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
   }
@@ -42,13 +58,14 @@
   };
   // Every shape must hold exactly N blocks. Spare ones shrink to nothing inside the shape.
   Shape.prototype.pack = function (seed) {
-    var r = rng(seed), it = this.items, i, j, t, own = it.length;
+    var r = rng(this.seed || seed), it = this.items, i, j, t, own = it.length;
     if (own > N) { console.warn("shape has " + own + " blocks, limit is " + N); it.length = N; }
     while (it.length < N) {
       t = it[Math.floor(r() * Math.min(own, N))].slice();
       t[3] = t[4] = t[5] = 0; t[9] = 0;
       it.push(t);
     }
+    if (this.seed) r = rng(this.seed); // the logos share one order, so the triangle stays put between them
     for (i = N - 1; i > 0; i--) { j = Math.floor(r() * (i + 1)); t = it[i]; it[i] = it[j]; it[j] = t; }
     var out = new Float32Array(N * STRIDE);
     for (i = 0; i < N; i++) out.set(it[i], i * STRIDE);
@@ -58,7 +75,41 @@
   /* ---------- shapes ---------- */
   var WHITE = hex("#f7f9fa"), PALE = hex("#e3e9ed"), BLUE = hex("#33699a"), SKY = hex("#7fa9cc"),
       GREY = hex("#74777b"), DEEP = hex("#1d3f60"), CREAM = hex("#fbf3df"), CRUST = hex("#a55a1c"),
-      CRUSTD = hex("#7c3d10"), GOLD = hex("#f0b04a");
+      CRUSTD = hex("#7c3d10"), GOLD = hex("#f0b04a"),
+      IVORY = hex("#fff6e6"), SPONGE = hex("#f2c56b"), CHOC = hex("#5a2c17"), BERRY = hex("#c9304a"), PINK = hex("#f4a9b4"), LEAF = hex("#4f8a4c");
+
+  // Fills a space with blocks of size u, keeping only the ones on the outside.
+  // inside(x, y, z) says what is solid, colour(x, y, z) paints it.
+  function carve(s, box, u, inside, colour, at) {
+    for (var x = box[0]; x <= box[1]; x += u) for (var y = u / 2; y <= box[2]; y += u) for (var z = box[3]; z <= box[4]; z += u) {
+      if (!inside(x, y, z)) continue;
+      if (inside(x + u, y, z) && inside(x - u, y, z) && inside(x, y + u, z) && inside(x, y, z + u) && inside(x, y, z - u)) continue;
+      s.add(at[0] + x, at[1] + y, at[2] + z, u, u, u, colour(x, y, z));
+    }
+  }
+  // A line of blocks between two points; "order" (0 to 1) says when it gets built.
+  function line(s, a, b, w, gap, c, order) {
+    var d = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), n = Math.max(1, Math.round(d / gap));
+    for (var i = 0; i <= n; i++) s.add(mix(a[0], b[0], i / n), mix(a[1], b[1], i / n), mix(a[2], b[2], i / n), w, w, w, c, step(order + 0.06 * i / n));
+  }
+  function step(order) { return 0.02 + clamp(order) * 0.43; } // stored in the block's flag, see the shader
+
+  function logo(name) {
+    var s = new Shape(), L = window.KHAYYAM_LOGO, H = L.front.length, W = L.front[0].length, c = 21 / H, r = rng(4);
+    function put(g, col, z, d) {
+      for (var j = 0; j < H; j++) for (var i = 0; i < W; i++) {
+        if (g[j][i] !== "#") continue;
+        var t = 0.94 + r() * 0.12;
+        s.add((i - W / 2 + 0.5) * c, (H - j - 0.5) * c, z, c * 0.98, c * 0.98, d, [col[0] * t, col[1] * t, col[2] * t]);
+      }
+    }
+    put(L.front, hex("--brand"), 1.2, 2.6);
+    if (name) put(L.back[name], hex("--" + name), -0.6, 1.3);
+    // spare blocks wait, shrunk to nothing, behind the triangle
+    while (s.items.length < N) s.add((r() - 0.5) * 8, r() * 9, -0.6, 0, 0, 0, name ? hex("--" + name) : BLUE);
+    s.seed = 31;
+    return s;
+  }
 
   var SHAPES = {
     land: function () {
@@ -68,19 +119,11 @@
       return s;
     },
 
-    logo: function () {
-      var s = new Shape(), L = window.KHAYYAM_LOGO, g = L.rows, H = g.length, W = g[0].length, r = rng(4);
-      var c = Math.min(42 / W, 21 / H), keys = Object.keys(L.colors), col = {};
-      keys.forEach(function (k) { col[k] = hex(L.colors[k]); });
-      for (var j = 0; j < H; j++) for (var i = 0; i < W; i++) {
-        var k = g[j][i], q = col[k];
-        if (!q) continue;
-        var tone = 0.94 + r() * 0.12, front = k === keys[0];
-        s.add((i - W / 2 + 0.5) * c, (H - j - 0.5) * c, front ? 1.2 : -0.6,
-          c * 0.98, c * 0.98, front ? 2.6 : 1.3, [q[0] * tone, q[1] * tone, q[2] * tone]);
-      }
-      return s;
-    },
+    logo: function () { return logo(); },
+    "logo-construction": function () { return logo("construction"); },
+    "logo-trader": function () { return logo("trader"); },
+    "logo-bakery": function () { return logo("bakery"); },
+    "logo-consultancy": function () { return logo("consultancy"); },
 
     city: function () {
       var s = new Shape(), r = rng(21), lots = 9, pitch = 3.7, i, j, f, q;
@@ -145,48 +188,154 @@
       return s;
     },
 
-    bread: function () {
-      var s = new Shape(), r = rng(13), u = 0.72, k, i, j;
-      // a sliced loaf: square sides, a domed top wider than the base
-      function inProfile(a, y) {
-        if (y < 0 || y > 15) return false;
-        var x = Math.abs(a), half = 6.3;
-        if (y >= 8) half = 7.4 * Math.sqrt(Math.max(0, 1 - Math.pow((y - 10) / 5.4, 2)));
-        return x <= half;
+    cake: function () {
+      // three tiers on a stand, with one slice cut out and served
+      var s = new Shape(), r = rng(13), k, a, u = 0.62;
+      var tiers = [[8.2, 0, 5.4], [5.7, 5.4, 9.9], [3.4, 9.9, 13.6]];
+      function wedge(x, z) { var an = Math.atan2(z, x); return an > 0.55 && an < 1.35; } // the missing slice faces the viewer
+      function solid(x, y, z) {
+        if (y < 0) return true;
+        var d = Math.hypot(x, z);
+        for (var i = 0; i < 3; i++) if (y >= tiers[i][1] && y < tiers[i][2]) return d <= tiers[i][0] && !(i === 0 && d > 0.6 && wedge(x, z) );
+        return false;
       }
-      function edge(a, y) { return !(inProfile(a + 1, y) && inProfile(a - 1, y) && inProfile(a, y + 1) && inProfile(a, y - 1)); }
-      function crust(y) { return mix3(CRUST, CRUSTD, clamp((y - 8) / 7) * (0.7 + r() * 0.3)); }
-      function layer(x, full, lean) {
-        for (var a = -8; a <= 8; a++) for (var y = 0; y <= 15; y++) {
-          if (!inProfile(a, y)) continue;
-          var e = edge(a, y);
-          if (!e && !full) continue;
-          var t = 0.95 + r() * 0.06;
-          s.add(x + y * lean * u, (y + 0.5) * u, a * u - 1, u, u, u, e ? crust(y) : [1.24 * t, 1.16 * t, 1.0 * t]);
+      function layers(y) { return y < 0.7 ? CHOC : y % 1.86 > 1.24 ? IVORY : SPONGE; }
+      function paint(x, y, z) {
+        var d = Math.hypot(x, z), i = y < 5.4 ? 0 : y < 9.9 ? 1 : 2, T = tiers[i], an = Math.atan2(z, x);
+        var drip = T[2] - y < 0.7 + 1.5 * Math.pow(0.5 + 0.5 * Math.sin(an * (i ? 7 : 11) + i * 2), 2), t = 0.96 + r() * 0.05;
+        var c = i === 0 && d < T[0] - 0.75 && y < T[2] - 0.7 ? layers(y) : drip ? CHOC : i === 1 ? PINK : IVORY;
+        return [c[0] * t, c[1] * t, c[2] * t];
+      }
+      carve(s, [-8.68, 8.68, 14, -8.68, 8.68], u, solid, paint, [-1.5, 2.6, -1.5]);
+      // berries round each edge, candles on top
+      [[7.2, 5.4, 16], [4.8, 9.9, 11]].forEach(function (R) {
+        for (k = 0; k < R[2]; k++) {
+          a = k / R[2] * 6.2832;
+          if (R[1] < 6 && a > 0.45 && a < 1.45) continue;
+          s.add(-1.5 + Math.cos(a) * R[0], R[1] + 3.1, -1.5 + Math.sin(a) * R[0], 0.95, 0.95, 0.95, BERRY);
+          s.add(-1.5 + Math.cos(a) * R[0], R[1] + 3.75, -1.5 + Math.sin(a) * R[0], 0.4, 0.35, 0.4, LEAF);
+        }
+      });
+      for (k = 0; k < 5; k++) {
+        a = k / 5 * 6.2832 + 0.3;
+        var cx = -1.5 + Math.cos(a) * 2, cz = -1.5 + Math.sin(a) * 2;
+        for (var h = 0; h < 5; h++) s.add(cx, 16.5 + h * 0.5, cz, 0.42, 0.5, 0.42, h % 2 ? IVORY : BLUE);
+        s.add(cx, 19.3, cz, 0.5, 0.8, 0.5, GOLD); s.add(cx, 19.8, cz, 0.24, 0.5, 0.24, IVORY);
+      }
+      // the stand
+      carve(s, [-9.3, 9.3, 0.7, -9.3, 9.3], 0.93, function (x, y, z) { return y < 0.7 && Math.hypot(x, z) < 9.5; }, function () { return WHITE; }, [-1.5, 1.7, -1.5]);
+      for (k = 0; k < 6; k++) s.add(-1.5, 0.2 + k * 0.32, -1.5, 5.5 - k * 0.55, 0.36, 5.5 - k * 0.55, PALE);
+      // the slice on its plate
+      carve(s, [-3.6, 3.6, 0.4, -3.6, 3.6], 0.72, function (x, y, z) { return y < 0.4 && Math.hypot(x, z) < 3.8; }, function () { return WHITE; }, [9.4, 0, 9]);
+      carve(s, [-3.1, 3.1, 4.6, -1.86, 1.86], u, function (x, y, z) { return y < 4.4 && x > -3 && x < 3 && Math.abs(z) < (x + 3.2) * 0.31; },
+        function (x, y) { return y > 3.6 || x > 2.2 ? (y > 3.6 ? CHOC : IVORY) : layers(y); }, [9.4, 0.7, 9]);
+      s.add(10.6, 5.7, 9, 1, 1, 1, BERRY);
+      return s;
+    },
+
+    pastry: function () {
+      // a tray of pastries: doughnuts, cupcakes, croissants and cake slices
+      var s = new Shape(), r = rng(5), u = 0.46, i;
+      function tint(c) { var t = 0.94 + r() * 0.09; return [c[0] * t, c[1] * t, c[2] * t]; }
+      for (i = 0; i < 9; i++) for (var j = 0; j < 7; j++) s.add((i - 4) * 3.1, 0.15, (j - 3) * 3.1, 3.0, 0.3, 3.0, (i + j) % 2 ? WHITE : PALE);
+      function doughnut(x, z, icing) {
+        carve(s, [-2.76, 2.76, 2, -2.76, 2.76], u, function (a, y, b) { return Math.pow(Math.hypot(a, b) - 1.85, 2) + Math.pow(y - 0.85, 2) < 0.85; },
+          function (a, y) { return y > 1 ? (r() < 0.13 ? (r() < 0.5 ? GOLD : SKY) : tint(icing)) : tint(CRUST); }, [x, 0.3, z]);
+      }
+      function cupcake(x, z, cream) {
+        carve(s, [-1.84, 1.84, 4.6, -1.84, 1.84], u, function (a, y, b) {
+          var d = Math.hypot(a, b); return y < 1.9 ? d < 1.25 + y * 0.25 : d < 1.95 * Math.sqrt(Math.max(0, 1 - (y - 1.9) / 2.7)) + (Math.floor(y / 0.92) % 2 ? 0.12 : -0.12);
+        }, function (a, y, b) { return y < 1.9 ? (Math.floor((Math.atan2(b, a) + 4) * 3.2) % 2 ? CRUST : CHOC) : tint(cream); }, [x, 0.3, z]);
+        s.add(x, 5, z, 0.9, 0.9, 0.9, BERRY);
+      }
+      function croissant(x, z, turn) {
+        var co = Math.cos(turn), si = Math.sin(turn);
+        for (var k = -10; k <= 10; k++) {
+          var a = k / 10 * 1.45, w = 2.3 * Math.cos(a * 0.92) + 0.45, px = Math.sin(a) * 3, pz = Math.cos(a) * 2.6 - 1.6, c = tint(k % 3 ? CRUST : GOLD);
+          for (var m = 0; m < 3; m++) { // rounded section
+            var ww = w * [1, 0.82, 0.5][m], hh = w * 0.26;
+            s.add(x + px * co + pz * si, 0.3 + hh * (m + 0.5), z - px * si + pz * co, 0.62, hh, ww, m === 2 ? mix3(c, GOLD, 0.35) : c);
+          }
         }
       }
-      for (k = 0; k < 21; k++) layer(-13 + k * u, k === 20, 0);
-      layer(4.6, true, 0.10); layer(7.4, true, 0.22); layer(10.6, true, 0.36);
-      // soft rolls in front
-      for (k = 0; k < 4; k++) {
-        var bx = -10.5 + k * 5.1, bz = 10, R = 2.35, w = 0.5;
-        for (i = -5; i <= 5; i++) for (j = -5; j <= 5; j++) {
-          var d = Math.hypot(i * w, j * w) / R;
-          if (d > 1) continue;
-          var h = 0.5 + 2.1 * Math.sqrt(1 - d * d);
-          s.add(bx + i * w, h / 2, bz + j * w, w, h, w, mix3(GOLD, CRUST, clamp(h / 2.6) * 0.75 + r() * 0.12));
+      function slice(x, z, top) {
+        carve(s, [-2.76, 2.76, 3.4, -1.84, 1.84], u, function (a, y, b) { return y < 3.3 && a > -2.6 && a < 2.6 && Math.abs(b) < (a + 2.9) * 0.33; },
+          function (a, y) { return y > 2.7 ? tint(top) : a > 1.9 ? IVORY : y % 1.4 > 0.92 ? IVORY : tint(SPONGE); }, [x, 0.3, z]);
+        s.add(x + 1.2, 4, z, 0.85, 0.85, 0.85, BERRY);
+      }
+      doughnut(-10, -6, PINK); slice(-3.3, -6.3, CHOC); cupcake(3.4, -6, IVORY); croissant(10, -6, 0.2);
+      cupcake(-10, 0.2, PINK); croissant(-3.6, 0.2, -0.3); doughnut(3.6, 0.2, CHOC); slice(10, 0, PINK);
+      croissant(-10, 6.2, 0.35); doughnut(-3.4, 6.3, IVORY); slice(3.6, 6.2, CHOC); cupcake(10, 6.2, IVORY);
+      return s;
+    },
+
+    model: function () {
+      // a path model, built in the order a researcher draws it: factors, their measures, then the arrows
+      var s = new Shape(), r = rng(3), A = hex("--consultancy-dark"), B = hex("--consultancy"), i, j;
+      function factor(x, y, c, order) {
+        for (var a = -5; a <= 5; a++) for (var b = -5; b <= 5; b++) {
+          var d = Math.hypot(a, b); if (d > 5.3) continue;
+          s.add(x + a * 0.5, y + b * 0.5, 0, 0.5, 0.5, d > 4.2 ? 2 : 1.3, d > 4.2 ? WHITE : c, step(order));
         }
       }
+      function measure(x, y, order) {
+        for (var a = 0; a < 4; a++) for (var b = 0; b < 3; b++) s.add(x + (a - 1.5) * 0.55, y + (b - 1) * 0.55, 0, 0.54, 0.54, 1.1, b === 1 && a > 0 && a < 3 ? B : WHITE, step(order));
+      }
+      function arrow(a, b, w, c, order) {
+        var dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy); dx /= d; dy /= d;
+        line(s, [a[0], a[1], 0], [b[0] - dx * w, b[1] - dy * w, 0], w, w * 0.9, c, order);
+        for (var k = 1; k <= 3; k++) [-1, 1].forEach(function (q) {
+          s.add(b[0] - dx * k * w * 0.8 - dy * q * k * w * 0.62, b[1] - dy * k * w * 0.8 + dx * q * k * w * 0.62, 0, w, w, w, c, step(order + 0.08));
+        });
+        s.add(b[0], b[1], 0, w, w, w, c, step(order + 0.08));
+      }
+      var F = [[-8, 15.4], [-8, 4.6], [1.8, 10], [11.2, 10]];
+      factor(-8, 15.4, A, 0.12); factor(-8, 4.6, A, 0.2); factor(1.8, 10, SKY, 0.28); factor(11.2, 10, GOLD, 0.36);
+      [[0, [[-16, 18], [-16, 15.4], [-16, 12.8]]], [1, [[-16, 7.2], [-16, 4.6], [-16, 2]]], [2, [[-1.6, 17.4], [1.8, 17.4], [5.2, 17.4]]], [3, [[18.6, 12.8], [18.6, 10], [18.6, 7.2]]]].forEach(function (m, n) {
+        var f = F[m[0]];
+        m[1].forEach(function (q, k) {
+          measure(q[0], q[1], 0.46 + n * 0.03);
+          var dx = q[0] - f[0], dy = q[1] - f[1], d = Math.hypot(dx, dy), side = Math.abs(dx) > Math.abs(dy) * 1.2 && n !== 2;
+          arrow([f[0] + dx / d * 3, f[1] + dy / d * 3], side ? [q[0] - Math.sign(dx) * 1.4, q[1]] : [q[0], q[1] - 1.1], 0.24, WHITE, 0.62 + k * 0.03);
+        });
+      });
+      function link(a, b, order) {
+        var p = F[a], q = F[b], dx = q[0] - p[0], dy = q[1] - p[1], d = Math.hypot(dx, dy);
+        arrow([p[0] + dx / d * 3.1, p[1] + dy / d * 3.1], [q[0] - dx / d * 3.1, q[1] - dy / d * 3.1], 0.5, GOLD, order);
+      }
+      link(0, 2, 0.78); link(1, 2, 0.82); link(2, 3, 0.9);
+      // the data it all stands on
+      for (i = 0; i < 44; i++) for (j = 0; j < 36; j++) {
+        var h = 0.12 + (r() < 0.12 ? r() * 0.9 : 0);
+        s.add((i - 21.5) * 1.05, h / 2, (j - 17.5) * 1.05 + 1, 0.5, h, 0.5, mix3(B, A, r() * 0.7), step(0));
+      }
+      return s;
+    },
+
+    fit: function () {
+      // observations, then the plane that fits them
+      var s = new Shape(), r = rng(17), A = hex("--consultancy-dark"), B = hex("--consultancy"), i, j;
+      function plane(x, z) { return 6.6 + x * 0.36 - z * 0.12; }
+      function normal() { return Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(6.2832 * r()); }
+      for (i = 0; i < 420; i++) {
+        var x = (r() - 0.5) * 25, z = (r() - 0.5) * 21, p = plane(x, z), y = Math.max(0.5, p + normal() * 1.9);
+        s.add(x, y, z, 0.62, 0.62, 0.62, y > p ? WHITE : A, step(r() * 0.35));
+        s.add(x, (y + p) / 2, z, 0.1, Math.abs(y - p), 0.1, A, step(0.85));
+      }
+      for (i = 0; i < 27; i++) for (j = 0; j < 23; j++)
+        if (i % 2 === 0 || j % 2 === 0) s.add(i - 13, plane(i - 13, j - 11), j - 11, i % 2 ? 1 : 0.3, 0.14, j % 2 ? 1 : 0.3, GOLD, step(0.45 + i / 27 * 0.35));
+      line(s, [-14, 0.2, 12], [14, 0.2, 12], 0.34, 0.33, WHITE, 0); line(s, [-14, 0.2, 12], [-14, 0.2, -12], 0.34, 0.33, WHITE, 0); line(s, [-14, 0.2, 12], [-14, 14, 12], 0.34, 0.33, WHITE, 0.05);
+      for (i = 0; i < 28; i++) for (j = 0; j < 24; j++) s.add(i - 13.5, 0.05, j - 11.5, 0.86, 0.1, 0.86, B, step(0));
       return s;
     },
 
     data: function () {
       // a bell curve in two directions: 57 x 57 bars
-      var s = new Shape(), r = rng(2);
+      var s = new Shape(), r = rng(2), A = hex("--consultancy-dark"), B = hex("--consultancy");
       for (var i = 0; i < 57; i++) for (var j = 0; j < 57; j++) {
         var x = (i - 28) / 9.2, z = (j - 28) / 9.2, g = Math.exp(-(x * x + z * z - 0.9 * x * z) / 1.6);
         var h = 0.18 + 14 * g * (0.9 + r() * 0.2);
-        var c = g < 0.45 ? mix3(DEEP, SKY, g / 0.45) : mix3(SKY, GOLD, (g - 0.45) / 0.5);
+        var c = g < 0.45 ? mix3(B, A, g / 0.45) : mix3(A, GOLD, (g - 0.45) / 0.5);
         s.add((i - 28) * 0.6, h / 2, (j - 28) * 0.6, 0.44, h, 0.44, [clamp(c[0]), clamp(c[1]), clamp(c[2])], 2);
       }
       return s;
@@ -215,8 +364,9 @@
     alive(pa, sa, f0); alive(pb, sb, f1);
     // low blocks land first, so things get built from the ground up
     float wait = rnd.x * .3 + clamp(pb.y / 20., 0., 1.) * .5;
+    if (f1 > .001 && f1 < .5) wait = rnd.x * .1 + f1 / .45 * .7; // or in the order the shape asks for
     float t = clamp(uT * 1.8 - wait, 0., 1.); t = t*t*(3. - 2.*t);
-    float air = sin(3.14159 * t) * uTumble;
+    float air = sin(3.14159 * t) * uTumble * smoothstep(0., .5, length(pb - pa)); // blocks that stay put do not jump
     vec3 p = mix(pa, pb, t), s = mix(sa, sb, t);
     p += air * vec3((rnd.y - .5) * 9., 3. + rnd.z * 7., (rnd.x - .5) * 9.);
     vec3 away = p - uPtr; float near = 1. - smoothstep(0., 5.2, length(away));
@@ -275,8 +425,10 @@
     buf(rand); gl.enableVertexAttribArray(10); gl.vertexAttribPointer(10, 3, gl.FLOAT, false, 12, 0); gl.vertexAttribDivisor(10, 1);
 
     var cache = {}, seed = 100, bound = [null, null];
-    function shape(name) { return cache[name] || (cache[name] = buf(SHAPES[name]().pack(seed++))); }
+    Object.keys(STAGES).forEach(function (k) { var S = STAGES[k]; S.c = hex(S.bg); S.d = S.c.map(function (v) { return v * 0.86; }); });
+    function shape(name) { name = STAGES[name].shape || name; return cache[name] || (cache[name] = buf(SHAPES[name]().pack(seed++))); }
     function bind(name, slot) {
+      name = STAGES[name].shape || name;
       if (bound[slot] === name) return;
       bound[slot] = name;
       gl.bindBuffer(gl.ARRAY_BUFFER, shape(name));
@@ -302,7 +454,8 @@
     this.draw = function (a, b, t, o) {
       bind(a, 0); bind(b, 1);
       var A = STAGES[a], B = STAGES[b], k = ease(clamp(t)), v = A.view.map(function (x, i) { return mix(x, B.view[i], k); });
-      var bg = mix3(hex(A.bg), hex(B.bg), ease(clamp(t * 1.6 - 0.2))), sh = mix3(hex(A.shade), hex(B.shade), ease(clamp(t * 1.6 - 0.2)));
+      if (a === "land") A = { c: B.c, d: B.d, view: A.view }; // a page opens on its own colour
+      var bg = mix3(A.c, B.c, ease(clamp(t * 1.6 - 0.2))), sh = mix3(A.d, B.d, ease(clamp(t * 1.6 - 0.2)));
       var sway = o.still ? 0 : Math.sin(o.time * 0.35) * 0.07;
       var yaw = v[0] + sway + o.ptr[0] * 0.16, tilt = v[1] - o.ptr[1] * 0.07, asp = W / H;
       tilt = Math.max(0.05, tilt);

@@ -14,7 +14,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <canvas id="blocks" aria-hidden="true"></canvas>
 <header>
-  <a class="brand" href="index.html" aria-label="Khayyam Enterprises, home"><img src="images/logo-mark.svg" alt="" width="77" height="38"><span>Khayyam Enterprises</span></a>
+  <a class="brand" href="index.html" aria-label="Khayyam Enterprises, home"><img src="images/logo-mark.svg" alt="" width="44" height="38"><span>Khayyam Enterprises</span></a>
   <nav aria-label="Main">
     <a href="index.html" aria-current="page">Home</a>
     <a href="about.html">About</a>
@@ -23,41 +23,46 @@
   </nav>
 </header>
 <main id="main">
-<section class="hero" data-stage="logo">
-  <div class="hero-text">
-    <h1>Khayyam Enterprises</h1>
-    <div class="hero-foot">
-      <p>Family businesses in Karachi: property, flour supply, bakeries and research consultancy.</p>
-      <a class="go" href="businesses.html">See our businesses</a>
+<section class="hub" data-stage="logo">
+  <div class="hub-in">
+    <div class="centre">
+      <div class="hub-stage"><img src="images/logo-mark.svg" alt="" width="1279" height="1108"></div>
+      <h1>Khayyam Enterprises</h1>
+      <p class="line">Family businesses in Karachi: property, flour supply, bakeries and research consultancy.</p>
+      <a class="down" href="#construction">Scroll through all four</a>
     </div>
+    <a href="construction.html" data-hub="construction" data-to="city" data-line="We buy and sell plots in DHA Karachi and build commercial buildings."><img src="images/logos/construction.svg" alt="Khayyam Construction &amp; Real Estate" width="236" height="180"></a>
+    <a href="trader.html" data-hub="trader" data-to="flour" data-line="We supply maida to bakeries across Karachi."><img src="images/logos/trader.svg" alt="Khayyam Trader" width="236" height="180"></a>
+    <a href="bakery.html" data-hub="bakery" data-to="cake" data-line="Our own bakeries, under the Khayyam name, in Karachi."><img src="images/logos/bakery.svg" alt="Khayyam Bakery" width="236" height="180"></a>
+    <a href="consultancy.html" data-hub="consultancy" data-to="model" data-line="Statistical analysis and research support for companies and researchers."><img src="images/logos/consultancy.svg" alt="Khayyam Consultancy" width="236" height="180"></a>
   </div>
 </section>
-<section class="part" data-stage="city">
+<section class="part" data-stage="city" id="construction">
   <div class="words">
     <h2 data-stretch>Construction <br>&amp; Real Estate</h2>
     <p>We buy and sell plots in DHA Karachi and build commercial buildings.</p>
-    <a class="go" href="businesses.html#construction">See the property business</a>
+    <a class="go" href="construction.html">See the property business</a>
   </div>
 </section>
-<section class="part" data-stage="flour">
+<section class="part" data-stage="flour" id="trader">
   <div class="words">
     <h2 data-stretch>Khayyam <br>Trader</h2>
     <p>We supply maida to bakeries across Karachi.</p>
-    <a class="go" href="businesses.html#trader">See the flour business</a>
+    <a class="go" href="trader.html">See the flour business</a>
   </div>
 </section>
-<section class="part" data-stage="bread">
+<section class="part" data-stage="cake" id="bakery">
   <div class="words">
     <h2 data-stretch>Khayyam <br>Bakery</h2>
     <p>Our own bakeries, under the Khayyam name, in Karachi.</p>
-    <a class="go" href="businesses.html#bakery">See the bakery business</a>
+    <a class="go" href="bakery.html">See the bakery business</a>
   </div>
 </section>
-<section class="part" data-stage="data">
+<section class="part" data-stage="model" id="consultancy">
   <div class="words">
     <h2 data-stretch>Khayyam <br>Consultancy</h2>
     <p>Statistical analysis and research support for companies and researchers.</p>
-    <a class="go" href="businesses.html#consultancy">See the research consultancy</a>
+    <a class="go" href="consultancy.html">See the research consultancy</a>
   </div>
 </section>
 <section class="part" data-stage="logo">

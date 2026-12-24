@@ -2,13 +2,17 @@
 
 Plain HTML, CSS and JavaScript. No build step and no libraries: open `index.html` or serve the folder.
 
-- `style.css`: colours, type and layout
-- `js/blocks.js`: the 3D blocks. Each shape (logo, city, flour, bread, data) is a function under "shapes"; backgrounds and camera are in `STAGES`
-- `js/site.js`: links scrolling and the business picker to the blocks
-- `js/logo-grid.js`: the logo as blocks
+- `index.html`: the group logo with its four companies around it, then one screen per company
+- `construction.html`, `trader.html`, `bakery.html`, `consultancy.html`: one page per company
+- `style.css`: layout and type. Every company colour is a variable at the top
+- `js/blocks.js`: the 3D blocks. Each shape (city, flour, cake, pastry, model, fit, data) is a function under "shapes"; camera and background are in `STAGES`
+- `js/site.js`: links scrolling, the home page logos and the business picker to the blocks
+- `js/logo-grid.js`: the logos as blocks
 
-**Changing the logo:** run `python tools/make-logo-grid.py new-logo.png` and replace `images/logo-mark.svg`.
+**Changing a company colour:** change its variables in `style.css` and the colour inside its file in `images/logos/`.
 
-**Adding photos:** each business in `businesses.html` has a marked photo slot. Put pictures in `images/photos/`.
+**Changing a logo shape:** replace the picture in `tools/logo-shapes/`, run `python tools/make-logo-grid.py`, and replace the flat logo in `images/logos/` (or `images/logo-mark.svg`).
+
+**Adding photos:** each company page has a marked photo slot. Put pictures in `images/photos/`.
 
 Font: Mona Sans, SIL Open Font License (`fonts/LICENSE.txt`).
