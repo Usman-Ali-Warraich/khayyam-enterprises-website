@@ -4,7 +4,8 @@
 (function () {
   "use strict";
 
-  var N = 3249; // 57 x 57
+  // Phones get fewer, larger blocks; bigger screens get finer ones. D scales the block size in the round shapes.
+  var small = Math.min(innerWidth, screen.width) <= 820, N = small ? 3249 : 7200, D = small ? 1 : 0.68;
   var STRIDE = 10; // x y z, sx sy sz, r g b, flag
 
   /* ---------- colours and camera for each shape ---------- */
@@ -75,13 +76,15 @@
   /* ---------- shapes ---------- */
   var WHITE = hex("#f7f9fa"), PALE = hex("#e3e9ed"), BLUE = hex("#33699a"), SKY = hex("#7fa9cc"),
       GREY = hex("#74777b"), DEEP = hex("#1d3f60"), CREAM = hex("#fbf3df"), CRUST = hex("#a55a1c"),
-      CRUSTD = hex("#7c3d10"), GOLD = hex("#f0b04a"),
+      CRUSTD = hex("#7c3d10"), GOLD = hex("#f0b04a"), GLASS = hex("#9db4c6"),
       IVORY = hex("#fff6e6"), SPONGE = hex("#f2c56b"), CHOC = hex("#5a2c17"), BERRY = hex("#c9304a"), PINK = hex("#f4a9b4"), LEAF = hex("#4f8a4c");
 
   // Fills a space with blocks of size u, keeping only the ones on the outside.
   // inside(x, y, z) says what is solid, colour(x, y, z) paints it.
   function carve(s, box, u, inside, colour, at) {
-    for (var x = box[0]; x <= box[1]; x += u) for (var y = u / 2; y <= box[2]; y += u) for (var z = box[3]; z <= box[4]; z += u) {
+    var ax = Math.ceil(box[1] / u - 0.01), az = Math.ceil(box[4] / u - 0.01), i, k;
+    for (i = -ax; i <= ax; i++) for (var y = u / 2; y <= box[2]; y += u) for (k = -az; k <= az; k++) {
+      var x = i * u, z = k * u;
       if (!inside(x, y, z)) continue;
       if (inside(x + u, y, z) && inside(x - u, y, z) && inside(x, y + u, z) && inside(x, y, z + u) && inside(x, y, z - u)) continue;
       s.add(at[0] + x, at[1] + y, at[2] + z, u, u, u, colour(x, y, z));
@@ -140,7 +143,8 @@
         }
         var floors = Math.round(3 + r() * 5 + near * r() * 17), col = pick > 0.84 ? BLUE : pick > 0.7 ? SKY : WHITE;
         for (f = 0; f < floors; f++) for (q = 0; q < 4; q++)
-          s.add(x + (q & 1 ? 0.62 : -0.62), 0.5 + f * 0.78, z + (q & 2 ? 0.62 : -0.62), 1.12, 0.6, 1.12, col);
+          s.add(x + (q & 1 ? 0.62 : -0.62), 0.5 + f * 0.78, z + (q & 2 ? 0.62 : -0.62), 1.12, small ? 0.6 : 0.36, 1.12, col);
+        if (!small) for (f = 0; f < floors; f++) s.add(x, 0.8 + f * 0.78, z, 2.16, 0.42, 2.16, col === WHITE ? GLASS : DEEP); // window bands
         s.add(x, 0.3 + floors * 0.78, z, 1.7, 0.3, 1.7, GREY);
       }
       // tower crane over a half-built frame
@@ -161,22 +165,22 @@
       var s = new Shape(), r = rng(8), i;
       // sacks: pillow shapes, a blue band round the middle
       function sack(cx, cy, cz, turn) {
-        var hx = 4.1, hy = 1.55, hz = 2.5, u = 0.52, a, b, c, co = Math.cos(turn), si = Math.sin(turn);
+        var hx = 4.1, hy = 1.55, hz = 2.5, u = 0.52 * D, na = Math.ceil(8 / D), nb = Math.ceil(3 / D), nc = Math.ceil(5 / D), a, b, c, co = Math.cos(turn), si = Math.sin(turn);
         function inside(x, y, z) {
           return Math.pow(Math.abs(x / hx), 4) + Math.pow(Math.abs(y / hy), 2.4) + Math.pow(Math.abs(z / hz), 4) <= 1;
         }
-        for (a = -8; a <= 8; a++) for (b = -3; b <= 3; b++) for (c = -5; c <= 5; c++) {
+        for (a = -na; a <= na; a++) for (b = -nb; b <= nb; b++) for (c = -nc; c <= nc; c++) {
           var x = a * u, y = b * u, z = c * u;
           if (!inside(x, y, z)) continue;
           if (inside(x + u, y, z) && inside(x - u, y, z) && inside(x, y + u, z) && inside(x, y - u, z) && inside(x, y, z + u) && inside(x, y, z - u)) continue;
-          s.add(cx + x * co + z * si, cy + y, cz - x * si + z * co, u, u, u, Math.abs(a) < 2 ? SKY : a === 7 || a === -7 ? PALE : CREAM);
+          s.add(cx + x * co + z * si, cy + y, cz - x * si + z * co, u, u, u, Math.abs(x) < 0.8 ? SKY : Math.abs(x) > 3.4 && Math.abs(x) < 3.8 ? PALE : CREAM);
         }
       }
       sack(-10.5, 1.6, -5, 0); sack(-1.6, 1.6, -5.4, 0); sack(-6.2, 4.75, -5.2, 0); sack(-6, 7.9, -5.2, 0);
       // a heap of maida, with more pouring on to it
       var H = 8.2, R = 9.5, hx = 6.5, hz = 3;
       while (s.items.length < N - 330) {
-        var q = Math.sqrt(r()), an = r() * 6.2832, w = 0.5 + r() * 0.42;
+        var q = Math.sqrt(r()), an = r() * 6.2832, w = (0.5 + r() * 0.42) * (small ? 1 : 0.78);
         var top = H * Math.pow(1 - q, 1.15) + Math.sin(an * 3) * 0.25 * q;
         var t = 0.93 + r() * 0.07;
         s.add(hx + Math.cos(an) * q * R, Math.max(w / 2, top - w * 0.3), hz + Math.sin(an) * q * R, w, w, w, [t, t, t * 0.985]);
@@ -190,7 +194,7 @@
 
     cake: function () {
       // three tiers on a stand, with one slice cut out and served
-      var s = new Shape(), r = rng(13), k, a, u = 0.62;
+      var s = new Shape(), r = rng(13), k, a, u = 0.62 * D;
       var tiers = [[8.2, 0, 5.4], [5.7, 5.4, 9.9], [3.4, 9.9, 13.6]];
       function wedge(x, z) { var an = Math.atan2(z, x); return an > 0.55 && an < 1.35; } // the missing slice faces the viewer
       function solid(x, y, z) {
@@ -203,7 +207,7 @@
       function paint(x, y, z) {
         var d = Math.hypot(x, z), i = y < 5.4 ? 0 : y < 9.9 ? 1 : 2, T = tiers[i], an = Math.atan2(z, x);
         var drip = T[2] - y < 0.7 + 1.5 * Math.pow(0.5 + 0.5 * Math.sin(an * (i ? 7 : 11) + i * 2), 2), t = 0.96 + r() * 0.05;
-        var c = i === 0 && d < T[0] - 0.75 && y < T[2] - 0.7 ? layers(y) : drip ? CHOC : i === 1 ? PINK : IVORY;
+        var c = i === 0 && d < T[0] - 0.7 && y < T[2] - 0.7 ? layers(y) : drip ? CHOC : i === 1 ? PINK : IVORY;
         return [c[0] * t, c[1] * t, c[2] * t];
       }
       carve(s, [-8.68, 8.68, 14, -8.68, 8.68], u, solid, paint, [-1.5, 2.6, -1.5]);
@@ -235,7 +239,7 @@
 
     pastry: function () {
       // a tray of pastries: doughnuts, cupcakes, croissants and cake slices
-      var s = new Shape(), r = rng(5), u = 0.46, i;
+      var s = new Shape(), r = rng(5), u = 0.46 * D, i;
       function tint(c) { var t = 0.94 + r() * 0.09; return [c[0] * t, c[1] * t, c[2] * t]; }
       for (i = 0; i < 9; i++) for (var j = 0; j < 7; j++) s.add((i - 4) * 3.1, 0.15, (j - 3) * 3.1, 3.0, 0.3, 3.0, (i + j) % 2 ? WHITE : PALE);
       function doughnut(x, z, icing) {

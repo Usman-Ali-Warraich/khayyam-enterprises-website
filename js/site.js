@@ -11,6 +11,7 @@
   var still = calm.matches, dirty = true, time = 0, last = 0, slow = 0, shown = 0;
   var ptr = [0, 0], aim = [0, 0], push = 0, pushAim = 0;
   var sections = [].slice.call(document.querySelectorAll("[data-stage]"));
+  var white = [].slice.call(document.querySelectorAll(".team, .shots, .demo"));
   var picker = document.querySelector("[data-picker]");
   var header = document.querySelector("header"), pause = document.querySelector(".pause");
   var hub = document.querySelector(".hub"), spot = hub && hub.querySelector(".hub-stage");
@@ -96,6 +97,8 @@
         if (pos > 1) { pos = 1; }
       });
     });
+    // a click on the big logo scatters its blocks, then they build it again
+    spot.addEventListener("click", function () { if (!leaving && !still && pos === 1 && settled("logo")) want = "land"; });
     addEventListener("pageshow", function (e) { // back button: put the home page together again
       if (!e.persisted) return;
       leaving = null; went = false; hub.classList.remove("leaving"); point(null); from = to = want = "logo"; run = 1;
@@ -103,10 +106,9 @@
     from = to = want = "logo"; run = 1;
   }
 
-  var team = document.querySelector(".team");
   function ink(stage) {
-    // the team list is on white, so the menu goes dark while it passes under it
-    if (team && !team.hidden) { var r = team.getBoundingClientRect(); if (r.top < 40 && r.bottom > 40) stage = "team"; }
+    // parts on white: the menu goes dark while they pass under it
+    white.forEach(function (e) { var r = e.getBoundingClientRect(); if (r.top < 40 && r.bottom > 40) stage = "white"; });
     if (stage !== inkNow) { inkNow = stage; root.dataset.on = stage; }
   }
 
@@ -114,6 +116,7 @@
   function layout() {
     B.shift = wide.matches ? [0.42, 0] : [0, 0.36];
     B.zoom = wide.matches ? 1.5 : 1.05;
+    if (document.body.classList.contains("contact")) { B.zoom *= wide.matches ? 1.3 : 1.7; if (!wide.matches) B.shift = [0, 0.6]; } // the details matter more here
     if (spot) { // the big logo stands exactly where the page leaves room for it
       var r = spot.getBoundingClientRect(), H = canvas.clientHeight || innerHeight, W = innerWidth, y = r.top + scrollY;
       var unit = Math.min(r.height / 22, r.width / 43);
@@ -133,6 +136,7 @@
       if (goal > 1.02 && !leaving && want !== "logo") point(null);
     }
     if (leaving || (hub && pos === 1 && (goal <= 1.02 || !settled("logo")) && !(want === "logo" && settled("logo")))) {
+      if (want === "land" && to === "land" && run > 0.6) want = "logo";
       rebuild(dt, leaving ? 1.5 : 0.95);
       a = from; b = to; t = run; moving = !settled(want); c = 1;
       if (leaving && b === want) { var q = Math.min(1, run * 1.3); c = 1 - q * q * (3 - 2 * q); }
@@ -159,7 +163,7 @@
         var gone = Math.max(0, Math.min(1, (pos - n - 1) * 2.6)), box = s.firstElementChild;
         if (s._gone !== gone) { s._gone = gone; box.style.opacity = 1 - gone; }
         var h = s.querySelector("[data-stretch]"); if (!h) return;
-        var w = still ? 1 : Math.max(0, 1 - Math.abs(pos - (n + 1)) * 1.4), v = Math.round(78 + 47 * w * w * (3 - 2 * w));
+        var w = still ? 1 : Math.max(0, 1 - Math.abs(pos - (n + 1)) * 1.4), v = Math.round(112 + 13 * w * w * (3 - 2 * w));
         if (h._w !== v) { h._w = v; h.style.fontStretch = v + "%"; }
       });
     }
@@ -181,6 +185,17 @@
   addEventListener("pointercancel", function () { pushAim = 0; });
   document.addEventListener("pointerleave", function () { pushAim = 0; });
   addEventListener("resize", layout); wide.addEventListener("change", layout);
+
+  // company logos lean towards the pointer
+  [].slice.call(document.querySelectorAll(".hub a[data-hub], .others a")).forEach(function (a) {
+    a.addEventListener("pointermove", function (e) {
+      if (still || e.pointerType !== "mouse") return;
+      var r = a.getBoundingClientRect();
+      a.style.setProperty("--ry", ((e.clientX - r.left) / r.width - 0.5) * 26 + "deg");
+      a.style.setProperty("--rx", (0.5 - (e.clientY - r.top) / r.height) * 26 + "deg");
+    });
+    a.addEventListener("pointerleave", function () { a.style.removeProperty("--rx"); a.style.removeProperty("--ry"); });
+  });
 
   function setStill(v) {
     still = v; dirty = true;

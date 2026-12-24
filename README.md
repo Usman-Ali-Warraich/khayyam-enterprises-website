@@ -17,6 +17,13 @@ Plain HTML, CSS and JavaScript. No build step and no libraries: open `index.html
 
 **Contact details:** `contact.html`, `khayyam-enterprises.vcf` (the Save contact file) and the scan codes in `images/qr/`.
 
-**Adding photos:** each company page has a marked photo slot. Put pictures in `images/photos/`.
+**Adding photos:** put the picture in `photos/` and add a line to `photos/photos.js`.
 
 Font: Mona Sans, SIL Open Font License (`fonts/LICENSE.txt`).
+
+## Photos, scroll dot and sample regression
+
+- `photos/photos.js`: list of real photos for each company. Empty list, nothing shows.
+- `js/trail.js`: the dot that follows the scroll on the home page.
+- `js/demo.js`: the regression on sample data on the consultancy page.
+- `images/share.png`: picture shown when the link is shared. Its address is in the `og:` lines of every page and must change when the domain is connected.
