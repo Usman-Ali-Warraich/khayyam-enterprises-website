@@ -97,6 +97,31 @@ h1, h2 { font-weight: 800; font-stretch: 125%; line-height: 1; letter-spacing: -
 .others a:hover { transform: scale(1.06); }
 .others img { display: block; width: 100%; height: auto; }
 
+/* team: people come from team/people.js */
+.team { position: relative; background: #fff; padding: clamp(56px, 9vh, 110px) var(--edge); }
+.team[hidden] { display: none; }
+.team > h2 { font-size: clamp(2rem, 4vw, 4.4rem); }
+.team ul { list-style: none; padding: 0; margin-top: 40px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 44px clamp(20px, 2.5vw, 40px); }
+.photo { aspect-ratio: 4 / 5; background: var(--team, var(--haze)); overflow: hidden; margin-bottom: 16px; }
+.photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo.none { display: grid; place-items: center; } .photo.none img { width: 42%; height: auto; opacity: .35; }
+.team h3 { font-size: 1.3rem; font-weight: 750; font-stretch: 112%; line-height: 1.2; }
+.team p { font-size: 1.02rem; line-height: 1.45; margin-top: 6px; } .team .role { font-weight: 600; }
+.team .links { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 8px; } .team .links a { padding: 8px 0; font-weight: 650; text-underline-offset: 4px; }
+[data-team="construction"] { --team: var(--construction-pale); } [data-team="trader"] { --team: var(--trader-pale); }
+[data-team="bakery"] { --team: var(--bakery-pale); } [data-team="consultancy"] { --team: var(--consultancy-pale); }
+
+/* contact page */
+.reach { list-style: none; padding: 0; margin-top: 26px; width: min(100%, 520px); }
+.reach a { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 15px 0; border-top: 2px solid currentColor; text-decoration: none; }
+.reach li:last-child a { border-bottom: 2px solid currentColor; }
+.reach b { font-size: 1.3rem; font-weight: 750; font-stretch: 100%; transition: font-stretch .35s cubic-bezier(.2, .8, .2, 1); white-space: nowrap; } .reach a:hover b { font-stretch: 125%; }
+.reach span { text-align: right; }
+.codes { list-style: none; padding: 0; margin-top: 28px; display: flex; flex-wrap: wrap; gap: 20px; }
+.codes a { display: block; text-decoration: none; font-weight: 650; }
+.codes img { display: block; width: clamp(120px, 11.5vw, 190px); height: auto; margin-bottom: 8px; }
+.codes a:hover span { text-decoration: underline; text-underline-offset: 4px; }
+
 /* pick a business */
 .picker { min-height: 100vh; padding: 110px var(--edge) 80px; color: var(--ink); }
 .live .picker { display: flex; align-items: center; transition: color .5s; }
@@ -134,7 +159,11 @@ footer { position: relative; z-index: 2; display: flex; justify-content: space-b
   .hub a[data-hub] { width: min(100%, 215px); padding: 8px; }
   .hub a:nth-of-type(1) { grid-area: 2 / 1; } .hub a:nth-of-type(2) { grid-area: 2 / 2; }
   .hub a:nth-of-type(3) { grid-area: 3 / 1; } .hub a:nth-of-type(4) { grid-area: 3 / 2; }
+  /* a phone cannot scan its own screen: plain buttons instead of codes */
+  .codes { width: 100%; flex-direction: column; gap: 10px; } .codes img { display: none; } .codes a { border: 2px solid currentColor; padding: 14px 20px; }
+  .reach { margin-top: 14px; } .reach a { padding: 11px 0; } .reach b { font-size: 1.15rem; } .reach span { font-size: 1rem; }
   .live .part .words { justify-content: flex-end; padding-bottom: 7vh; }
+  .live .contact .part .words { padding-top: 45vh; }
   .part h1, .part h2 { font-size: clamp(2rem, 9.4vw, 4.4rem); }
   .part p { margin-top: 14px; } .go { margin-top: 20px; }
   .live .picker { display: block; padding: 47vh var(--edge) 40px; }

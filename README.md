@@ -13,6 +13,10 @@ Plain HTML, CSS and JavaScript. No build step and no libraries: open `index.html
 
 **Changing a logo shape:** replace the picture in `tools/logo-shapes/`, run `python tools/make-logo-grid.py`, and replace the flat logo in `images/logos/` (or `images/logo-mark.svg`).
 
+**Adding a team member:** add a record to `team/people.js` and a photo to `images/team/`. A company with no people shows no team section.
+
+**Contact details:** `contact.html`, `khayyam-enterprises.vcf` (the Save contact file) and the scan codes in `images/qr/`.
+
 **Adding photos:** each company page has a marked photo slot. Put pictures in `images/photos/`.
 
 Font: Mona Sans, SIL Open Font License (`fonts/LICENSE.txt`).

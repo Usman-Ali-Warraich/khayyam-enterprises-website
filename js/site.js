@@ -103,7 +103,12 @@
     from = to = want = "logo"; run = 1;
   }
 
-  function ink(stage) { if (stage !== inkNow) { inkNow = stage; root.dataset.on = stage; } }
+  var team = document.querySelector(".team");
+  function ink(stage) {
+    // the team list is on white, so the menu goes dark while it passes under it
+    if (team && !team.hidden) { var r = team.getBoundingClientRect(); if (r.top < 40 && r.bottom > 40) stage = "team"; }
+    if (stage !== inkNow) { inkNow = stage; root.dataset.on = stage; }
+  }
 
   var hubShift = [0, 0], hubZoom = 1;
   function layout() {
