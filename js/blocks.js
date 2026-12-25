@@ -27,6 +27,7 @@
     cake:   { bg: "--bakery-bg", view: [0.45, 0.30, 43, 8.0] },
     pastry: { bg: "--bakery-bg", view: [-0.38, 0.62, 41, 2.0] },
     model:  { bg: "--consultancy-bg", view: [0.34, 0.20, 47, 9.0] },
+    insight: { bg: "--consultancy-bg", view: [0.55, 0.40, 47, 4.6] },
     net:    { bg: "--consultancy-bg", view: [0.42, 0.14, 46, 9.6] },
     fit:    { bg: "--consultancy-bg", view: [0.58, 0.34, 46, 6.5] },
     data:   { bg: "--consultancy-bg", view: [0.72, 0.46, 50, 5.0] }
@@ -175,6 +176,13 @@
         s.add(cx - 0.3, 0.9 + f * 1.3, cz - 0.3, 2.3, 0.18, 2.3, PALE);
         for (q = 0; q < 4; q++) s.add(cx - 0.3 + (q & 1 ? 0.95 : -0.95), 0.35 + f * 1.3, cz - 0.3 + (q & 2 ? 0.95 : -0.95), 0.2, 1.1, 0.2, GREY);
       }
+      return s;
+    },
+
+    // The landscape of data is drawn by js/insight.js: the blocks shrink away under it.
+    insight: function () {
+      var s = new Shape(), r = rng(9);
+      for (var i = 0; i < 900; i++) s.add((r() - 0.5) * 24, r() * 2, (r() - 0.5) * 20, 0, 0, 0, SKY);
       return s;
     },
 
@@ -345,7 +353,7 @@
 
   /* ---------- engine ---------- */
   function Blocks(canvas) {
-    var gl = canvas.getContext("webgl2", { antialias: true, alpha: false, powerPreference: "high-performance" });
+    var gl = canvas.getContext("webgl2", { antialias: true, alpha: !!document.querySelector(".hub"), powerPreference: "high-performance" });
     if (!gl) return null;
     var prog = gl.createProgram();
     [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]].forEach(function (d) {
@@ -419,6 +427,7 @@
       });
       gl.uniform4fv(U.uGrow, data); return grown.length > 0;
     }
+    var insight = window.KhayyamInsight ? window.KhayyamInsight(gl, small) : null;
     var flour = window.KhayyamFlour ? window.KhayyamFlour(gl, small) : null;
 
     var W = 1, H = 1, quality = 1, me = this;
@@ -462,11 +471,14 @@
       if (cityOn && !o.still) up = growth(E, [F[0] + R[0] * ax + Up[0] * ay, F[1] + Up[1] * ay, F[2] + R[2] * ax + Up[2] * ay], o, full);
       else if (!cityOn || o.still) gl.uniform4fv(U.uGrow, new Float32Array(16).fill(999));
       if (up) extra();
-      gl.clearColor(bg[0], bg[1], bg[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      me.bg = bg; var A1 = o.clear ? 0 : 1; // see-through on the home page's opening screen, so companies can pass behind the logo
+      gl.clearColor(bg[0] * A1, bg[1] * A1, bg[2] * A1, A1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.uniform1i(U.uShadow, 1); gl.disable(gl.CULL_FACE); gl.depthMask(false); gl.disable(gl.DEPTH_TEST);
       gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, N); if (up) floors();
       gl.uniform1i(U.uShadow, 0); gl.enable(gl.CULL_FACE); gl.depthMask(true); gl.enable(gl.DEPTH_TEST);
       gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, N); if (up) floors();
+      var data = insight ? near(a, b, t, "insight") : 0;
+      if (data) insight.draw({ vp: M, shift: me.shift, k: data, time: o.time, still: o.still, px: canvas.height, f: f });
       var powder = flour ? near(a, b, t, "flour") : 0;
       if (powder) flour.draw({ vp: M, shift: me.shift, shade: sh, k: powder, time: o.time, still: o.still, px: canvas.height, f: f });
     };

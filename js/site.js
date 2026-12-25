@@ -121,12 +121,13 @@
 
   /* ----- home page: pointing at a company puts its picture behind the logo, a click builds its business ----- */
   var leaving = null, went = false, tagline = hub && hub.querySelector(".line"), said = tagline && tagline.textContent;
+  var links = [], turn = 0.95, spinning = 1, grow = 0, hold = -9, dimmed = false, orbit = { cx: 0, cy: 0, x: 0, y: 0 }, ring, ring2;
   if (hub) {
-    var links = [].slice.call(hub.querySelectorAll("[data-hub]"));
+    links = [].slice.call(hub.querySelectorAll("[data-hub]"));
     var point = function (a) {
       if (leaving) return;
       want = a ? "logo-" + a.dataset.hub : "logo"; dirty = true;
-      links.forEach(function (l) { l.classList.toggle("dim", !!a && l !== a); });
+      dimmed = !!a;
       tagline.textContent = a ? a.dataset.line : said;
     };
     B.warm(links.map(function (a) { return "logo-" + a.dataset.hub; }));
@@ -143,12 +144,39 @@
       });
     });
     // a click on the big logo scatters its blocks, then they build it again
-    spot.addEventListener("click", function () { if (!leaving && !still && pos === 1 && settled("logo")) want = "land"; });
+    hub.addEventListener("click", function (e) {
+      var r = spot.getBoundingClientRect(), d = Math.abs(e.clientX - r.left - r.width / 2) / (r.height * 0.4);
+      if (!e.target.closest("a") && d < 1 && e.clientY < r.top + r.height * 0.66 && !leaving && !still && pos === 1 && settled("logo")) want = "land";
+    });
+    // a finger on the screen holds the companies still for a moment, so a tap finds its target
+    hub.addEventListener("pointerdown", function (e) { if (e.pointerType !== "mouse") hold = time + 3.5; }, { passive: true });
+    ring = document.createElementNS("http://www.w3.org/2000/svg", "svg"); ring.setAttribute("class", "ring"); ring.setAttribute("aria-hidden", "true");
+    ring.innerHTML = "<ellipse/>"; hub.firstElementChild.prepend(ring); ring2 = ring.cloneNode(true); ring2.setAttribute("class", "ring near"); hub.firstElementChild.appendChild(ring2);
     addEventListener("pageshow", function (e) { // back button: put the home page together again
       if (!e.persisted) return;
       leaving = null; went = false; hub.classList.remove("leaving"); point(null); from = to = want = "logo"; run = 1;
     });
     from = to = want = "logo"; run = 1;
+  }
+
+  /* the four companies circle the logo like planets: large in front of it, small as they pass behind */
+  function circle(dt) {
+    var held = links.filter(function (a) { return a.matches(":hover, :focus-visible"); })[0];
+    spinning += ((held || time < hold || still || document.hidden ? 0 : 1) - spinning) * (1 - Math.exp(-dt * 6));
+    turn += dt * spinning * 6.2832 / 46;
+    grow += ((hub.classList.contains("open") ? 1 : 0) - grow) * (still ? 1 : 1 - Math.exp(-dt * 2.6));
+    if (held && !still && held.matches(":focus-visible:not(:hover)")) { // the keyboard brings a company round to the front
+      var way = Math.PI / 2 - turn - links.indexOf(held) * Math.PI / 2; turn += Math.atan2(Math.sin(way), Math.cos(way)) * (1 - Math.exp(-dt * 5));
+    }
+    links.forEach(function (a, i) {
+      var th = still ? [3.32, 6.1, 2.12, 1.02][i] : turn + i * Math.PI / 2, x = Math.cos(th) * orbit.x * grow, y = Math.sin(th) * orbit.y * grow, near = (Math.sin(th) + 1) / 2, up = a._up = (a._up || 0) + ((a === held ? 1 : 0) - (a._up || 0)) * (still ? 1 : 1 - Math.exp(-dt * 9));
+      var s = (0.56 + 0.44 * near); s += (Math.max(s, 0.92) * 1.08 - s) * up;
+      a.style.transform = "translate(-50%, -50%) translate(" + (orbit.cx + x).toFixed(2) + "px, " + (orbit.cy + y).toFixed(2) + "px) scale(" + (s * (0.4 + 0.6 * grow)).toFixed(4) + ")";
+      a.style.zIndex = up > 0.05 ? 4 : near > 0.5 ? 3 : 0; a.style.opacity = Math.min(1, grow * 1.4) * (dimmed && a !== held ? 0.35 : 0.78 + 0.22 * Math.max(up, Math.min(1, near * 1.7)));
+      a.style.pointerEvents = near < 0.5 && Math.abs(x) < orbit.logo && !up ? "none" : ""; // hidden behind the logo
+      a.lastElementChild.style.opacity = Math.max(up, Math.min(1, (near - (wide.matches ? 0.55 : 0.68)) * 6));
+    });
+    ring.style.opacity = ring2.style.opacity = grow;
   }
 
   function ink(stage) {
@@ -162,9 +190,18 @@
     if (document.body.classList.contains("contact")) { B.zoom *= wide.matches ? 1.3 : 1.7; if (!wide.matches) B.shift = [0, 0.6]; } // the details matter more here
     if (spot) { // the big logo stands exactly where the page leaves room for it
       var r = spot.getBoundingClientRect(), H = canvas.clientHeight || innerHeight, W = innerWidth, y = r.top + scrollY;
-      var unit = Math.min(r.height / 22, r.width / 43);
+      var unit = Math.min(r.height * 0.60 / 22, r.width * 0.62 / 25);
       hubZoom = H / unit * Math.min(W / H, 1.7) / 47;
-      hubShift = [(r.left + r.width / 2) / W * 2 - 1, 1 - (y + r.height / 2) / H * 2];
+      var box = hub.firstElementChild.getBoundingClientRect(), size = links[0].offsetHeight;
+      orbit.x = wide.matches ? Math.min(W * 0.36, r.height * 1.15) : W * 0.335; orbit.y = Math.max(r.height * 0.1, Math.min(r.height * 0.24, orbit.x * 0.62, r.height - unit * 22 - size * 0.5 + 6));
+      orbit.logo = unit * 13;
+      var base = (r.height + unit * 22 - orbit.y - size * 0.5) / 2; // where the logo stands; the orbit goes round its foot
+      hubShift = [(r.left + r.width / 2) / W * 2 - 1, 1 - (y + base - unit * 11) / H * 2];
+      orbit.cx = r.left - box.left + r.width / 2; orbit.cy = r.top - box.top + base - unit * 0.6;
+      [ring, ring2].forEach(function (g) {
+        var e = g.firstElementChild; g.style.left = orbit.cx - orbit.x - 4 + "px"; g.style.top = orbit.cy - orbit.y - 4 + "px"; g.setAttribute("width", orbit.x * 2 + 8); g.setAttribute("height", orbit.y * 2 + 8);
+        e.setAttribute("cx", orbit.x + 4); e.setAttribute("cy", orbit.y + 4); e.setAttribute("rx", orbit.x); e.setAttribute("ry", orbit.y);
+      });
     }
     B.resize(); dirty = true;
   }
@@ -211,11 +248,14 @@
       });
     }
     if (still && !dirty && !moving) return;
+    var open = hub && !leaving && pos < 1.5;
+    if (open) circle(dt);
     if (!still) time += dt;
     ptr[0] += (aim[0] - ptr[0]) * 0.08; ptr[1] += (aim[1] - ptr[1]) * 0.08; push += (pushAim - push) * 0.08;
     var sx = B.shift, sz = B.zoom;
     if (c) { B.shift = [sx[0] + (hubShift[0] - sx[0]) * c, sx[1] + (hubShift[1] - sx[1]) * c]; B.zoom = sz + (hubZoom - sz) * c; }
-    B.draw(a, b, t, { time: time, ptr: still ? [0, 0] : ptr, raw: aim, push: still ? 0 : push, still: still });
+    B.draw(a, b, t, { time: time, ptr: still ? [0, 0] : ptr, raw: aim, push: still ? 0 : push, still: still, clear: open });
+    if (hub) { var bc = open ? "rgb(" + B.bg.map(function (v) { return Math.round(v * 255); }) + ")" : ""; if (root._bc !== bc) { root._bc = bc; root.style.background = bc; } }
     if (layer) serve(a, b, Math.max(0, Math.min(1, t)));
     B.shift = sx; B.zoom = sz; dirty = false;
     // drop the resolution on slower devices
@@ -231,7 +271,7 @@
   addEventListener("resize", layout); wide.addEventListener("change", layout);
 
   // company logos lean towards the pointer
-  [].slice.call(document.querySelectorAll(".hub a[data-hub], .others a")).forEach(function (a) {
+  [].slice.call(document.querySelectorAll(".others a")).forEach(function (a) {
     a.addEventListener("pointermove", function (e) {
       if (still || e.pointerType !== "mouse") return;
       var r = a.getBoundingClientRect();
