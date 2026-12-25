@@ -30,17 +30,19 @@
     insight: { bg: "--consultancy-bg", view: [0.55, 0.40, 47, 4.6] },
     net:    { bg: "--consultancy-bg", view: [0.42, 0.14, 46, 9.6] },
     fit:    { bg: "--consultancy-bg", view: [0.58, 0.34, 46, 6.5] },
-    data:   { bg: "--consultancy-bg", view: [0.72, 0.46, 50, 5.0] }
+    data:   { bg: "--consultancy-bg", view: [0.72, 0.46, 50, 5.0] },
+    sectors: { bg: "--consultancy-bg", view: [0.18, 0.40, 46, 5.4] }
   };
 
   // Company pages: the camera only ever turns one way, from the first section to the logo at the end.
-  // One view per section, starting with the opening. The logo has to end facing front: 0 or a full turn.
+  // One view per section, starting with the opening. The logo has to end facing front: 0 or full turns.
   var TURN = 2 * Math.PI, PATHS = {
     // from above, down between the buildings by the third section, then back out
     construction: [[0, 0.80, 63, 4.5], [0.62, 0.72, 61, 5.0], [2.04, 0.42, 49, 7.0], [3.45, 0.13, 27, 9.2], [4.87, 0.24, 46, 8.0], [TURN, 0.10, 54, 0]],
-    trader: [[-1.0, 0.20, 45, 7.5], [-0.42, 0.24, 43, 7.5], [2.93, 0.30, 41, 7.6], [TURN, 0.10, 39.5, 0]],
-    bakery: [[-1.6, 0.16, 58, 8], [-1.1, 0.30, 56, 8], [-0.55, 0.30, 55, 6], [0, 0.10, 54, 0]],
-    consultancy: [[1.0, 0.34, 49, 4.6], [0.55, 0.40, 47, 4.6], [0.36, 0.18, 46, 9.6], [0.18, 0.42, 45, 5.0], [0, 0.10, 44, 0]]
+    // these two run evenly over the whole page, however many sections it has
+    trader: [[-1.2, 0.62, 50, 5.5], [-0.42, 0.54, 47, 6.0], [1.1, 0.34, 38, 6.8], [2.7, 0.16, 32, 7.0], [4.5, 0.24, 40, 7.5], [TURN, 0.10, 54, 0]],
+    bakery: [[-1.6, 0.30, 66, 8], [-1.3, 0.30, 60, 8], [-1.0, 0.30, 50, 8], [-0.7, 0.30, 42, 8], [-0.35, 0.24, 50, 8], [0, 0.10, 54, 0]],
+    consultancy: [[1.0, 0.34, 49, 4.6], [0.55, 0.40, 47, 4.6], [0.42, 0.18, 46, 9.6], [0.30, 0.42, 51, 5.0], [0.12, 0.36, 41, 5.6], [0, 0.10, 44, 0]]
   };
   // the logo at the end is made smaller by the same amount as the camera comes closer
   Object.keys(PATHS).forEach(function (k) {
@@ -297,8 +299,28 @@
         s.add((i - 28) * 0.6, h / 2, (j - 28) * 0.6, 0.44, h, 0.44, [clamp(c[0]), clamp(c[1]), clamp(c[2])], 2);
       }
       return s;
+    },
+
+    // The logo in the middle and one place for every name in the page's list of sectors. js/insight.js adds the streams between them.
+    sectors: function () {
+      var s = new Shape(), r = rng(21), A = hex("--consultancy-dark"), B = hex("--consultancy"), L = window.KHAYYAM_LOGO.front, H = L.length, W = L[0].length, c = 8.6 / H, i, j, k = small ? 2 : 1;
+      if (small) c *= 2;
+      for (j = 0; j < H; j += k) for (i = 0; i < W; i += k) if (L[j][i] === "#") s.add((i / k - W / k / 2 + 0.5) * c, 1 + (H / k - j / k - 0.5) * c + 2, -4, c * 0.98, c * 0.98, 1.5, mix3(WHITE, PALE, r()));
+      for (i = -9; i <= 9; i++) for (j = -4; j <= 4; j++) if (i * i / 81 + j * j / 18 < 1.02) s.add(i * 0.72, 1.5, j * 0.72 - 4, 0.68, 3, 0.68, mix3(B, A, 0.25 + r() * 0.2));
+      SPOTS.forEach(function (p) {
+        for (i = -3; i <= 3; i++) for (j = -3; j <= 3; j++) {
+          var far = Math.max(Math.abs(i), Math.abs(j)), h = far === 3 ? 0.4 : 0.7 + (3 - far) * (0.5 + r() * 1.1);
+          s.add(p[0] + i * 0.8, h / 2, p[2] + j * 0.8, 0.7, h, 0.7, far === 3 ? mix3(B, A, 0.3) : mix3(A, GOLD, clamp((h - 0.8) / 2.6)));
+        }
+      });
+      for (i = -21; i <= 21; i++) for (j = -15; j <= 15; j++) if (i * i / 441 + j * j / 225 < 1) s.add(i * 0.95, 0.02, j * 0.95, 0.1, 0.05, 0.1, mix3(B, A, 0.5));
+      return s;
     }
   };
+  // where the sectors stand: spread evenly in a half circle before the logo, however many there are
+  var SPOTS = [].slice.call(document.querySelectorAll(".sectors li")).map(function (li, i, all) {
+    var x = all.length > 1 ? 2 * i / (all.length - 1) - 1 : 0; return [x * 13.5, 0, Math.sqrt(1 - x * x) * 10 - 3, li.textContent];
+  });
   Object.keys(PATHS).forEach(function (k) {
     SHAPES["logo-" + k + "-end"] = function () { var s = logo(k), f = STAGES["logo-" + k + "-end"].view[2] / 54; s.items.forEach(function (b) { for (var i = 0; i < 6; i++) b[i] *= f; }); return s; };
   });
@@ -492,7 +514,15 @@
       var data = insight ? near(a, b, t, "insight") : 0;
       var web = insight ? near(a, b, t, "net") : 0;
       if (web) insight.net({ vp: M, shift: me.shift, k: web, time: o.time, still: o.still, px: canvas.height, f: f });
-      if (data) insight.draw({ vp: M, shift: me.shift, k: data, time: o.time, still: o.still, px: canvas.height, f: f });
+      if (data) insight.draw({ vp: M, from: [sy, cy], shift: me.shift, k: data, time: o.time, still: o.still, px: canvas.height, f: f });
+      var hub = near(a, b, t, "sectors"); me.spots = null;
+      if (hub && SPOTS.length && insight) {
+        insight.links({ vp: M, shift: me.shift, k: hub, time: o.time, still: o.still, px: canvas.height, f: f, spots: SPOTS });
+        me.spots = SPOTS.map(function (p) { // where each name goes on the screen, in pixels
+          var q = [0, 1, 3].map(function (n) { return M[n] * p[0] + M[8 + n] * (p[2] + 3.2) + M[12 + n]; });
+          return { name: p[3], k: hub, x: ((q[0] / q[2] + me.shift[0]) / 2 + 0.5) * W, y: (0.5 - (q[1] / q[2] + me.shift[1]) / 2) * H };
+        });
+      }
       var powder = flour ? near(a, b, t, "flour") : 0;
       if (powder) flour.draw({ vp: M, shift: me.shift, shade: sh, k: powder, time: o.time, still: o.still, px: canvas.height, f: f });
     };

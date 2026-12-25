@@ -53,20 +53,32 @@
     };
   }
 
+  var pace = 0;
   function serve(a, b, t) {
     if (!spin) turning();
     if (spin) {
       var on = !still && !document.hidden && (a === "cake" && t < 0.6 || b === "cake" && t > 0.3);
       if (on && !spin.v.src) spin.v.src = "images/bakery/cake-turning.mp4"; // fetched only when the cake is about to show
       if (on && spin.v.paused) { var go = spin.v.play(); if (go) go.catch(function () {}); } else if (!on && !spin.v.paused) spin.v.pause();
-      if (on) spin.draw();
+      if (on) { spin.v.playbackRate = 1 + Math.min(2, pace * 2); spin.draw(); } // scrolling turns the cake faster
     }
     for (var k in treats) {
-      var T = treats[k], w = (a === k ? 1 - t : 0) + (b === k ? t : 0), v = Math.max(0, Math.min(1, (w - 0.42) / 0.45)); v = v * v * (3 - 2 * v);
+      var T = treats[k], big = seen && !still ? 52 / seen[2] : 1, w = (a === k ? 1 - t : 0) + (b === k ? t : 0), v = Math.max(0, Math.min(1, (w - 0.42) / 0.45)); v = v * v * (3 - 2 * v);
       var x = still ? 0 : ptr[0] * -8, y = (1 - v) * 90 * (b === k ? 1 : -0.6) + (still ? 0 : ptr[1] * 6);
+      if (seen && wide.matches) x += (big - 1) * innerWidth * 0.1;
       if (v === 0 && T.w === 0) continue;
-      T.w = v; T.el.style.opacity = v; T.el.style.transform = "translate(-50%, -50%) translate(" + x.toFixed(1) + "px, " + y.toFixed(1) + "px) scale(" + (0.86 + 0.14 * v).toFixed(4) + ")";
+      T.w = v; T.el.style.opacity = v; T.el.style.transform = "translate(-50%, -50%) translate(" + x.toFixed(1) + "px, " + y.toFixed(1) + "px) scale(" + ((0.86 + 0.14 * v) * big).toFixed(4) + ")";
     }
+  }
+
+  /* ----- the names standing on the sectors scene ----- */
+  var tags = null;
+  function label() {
+    var l = B.spots; if (!l && !tags) return;
+    if (!tags) { tags = document.createElement("div"); tags.className = "tags"; tags.setAttribute("aria-hidden", "true"); l.forEach(function (p) { var b = document.createElement("b"); b.textContent = p.name; tags.appendChild(b); }); canvas.after(tags); }
+    tags.style.opacity = l ? Math.max(0, Math.min(1, (l[0].k - 0.8) * 5)) : 0;
+    if (l) tags.hidden = l.length > 4 && !wide.matches; // no room for more names on a phone: they are in the list below
+    if (l) l.forEach(function (p, i) { tags.children[i].style.transform = "translate(" + p.x.toFixed(1) + "px, " + p.y.toFixed(1) + "px) translate(-50%, 25%)"; });
   }
 
   /* ----- scrolling pages: position runs 1, 2, 3 ... one step per section ----- */
@@ -81,18 +93,20 @@
 
   // Company pages: the camera follows the page itself, so it keeps turning between the sections as well.
   var path = document.body.classList.contains("company") && KhayyamBlocks.paths[(names[names.length - 1].match(/^logo-(.+)-end$/) || [])[1]], way = 1, start = pos === 1 ? 1 : 0, veil = null;
-  if (path && path.length !== names.length) path = null;
-  if (path) { veil = document.createElement("div"); veil.className = "veil"; canvas.after(veil); }
+  var even = path && path.length !== names.length; // the path runs over the whole page instead of one step per section
+  if (path) { document.body.style.setProperty("--page", "var(" + KhayyamBlocks.stages[names[1]].bg + ")"); veil = document.createElement("div"); veil.className = "veil"; canvas.after(veil); }
+  var seen = null; // the view last drawn
   // the view at this point of the page; a visitor from the home page starts at the view the home page ended with
   function camera(dt) {
     var v = KhayyamBlocks.along(path, way), s = KhayyamBlocks.stages[names[1]].view;
     start = still ? 0 : Math.max(0, start - dt / 1.6); var k = start * start * (3 - 2 * start);
     // close up, the buildings fade out behind the words
-    var o = Math.max(0, Math.min(1, (49 - v[2]) / 11)); if (names[1] !== "city") o = 0;
+    var o = Math.max(0, Math.min(1, (49 - v[2]) / 11)); if (names[1] !== "city" && names[1] !== "flour") o = 0;
     if (veil._o !== o) { veil._o = o; veil.style.opacity = o; }
-    return k ? v.map(function (x, i) { return x + (s[i] - x) * k; }) : v;
+    return seen = k ? v.map(function (x, i) { return x + (s[i] - x) * k; }) : v;
   }
   function wayGoal() {
+    if (even) { var f = sections[0].getBoundingClientRect().top, l = sections[sections.length - 1].getBoundingClientRect().top - f; return 1 + (path.length - 2) * Math.max(0, Math.min(1, -f / l)); }
     var tops = sections.map(function (s) { return s.getBoundingClientRect().top; }), i = 0;
     while (i < tops.length - 2 && tops[i + 1] <= 0) i++;
     return 1 + i + Math.max(0, Math.min(1, -tops[i] / (tops[i + 1] - tops[i])));
@@ -175,9 +189,9 @@
   }
 
   // is a plain section (one without a picture behind it) filling the whole screen?
-  var plain = [].slice.call(document.querySelectorAll("main > section:not([data-stage]):not(.gallery)")), top = document.querySelector("header"), over = false, tick = 0;
+  var plain = [].slice.call(document.querySelectorAll("main > section:not([data-stage]):not(.gallery):not(.flow), .flow > .box")), top = document.querySelector("header"), over = false, tick = 0;
   function covered() {
-    if (plain.length && tick++ % 12 === 0) over = plain.some(function (s) { var r = s.getBoundingClientRect(), h = top.getBoundingClientRect().bottom; return r.height && r.top <= h + 1 && r.bottom >= innerHeight; });
+    if (plain.length && tick++ % 12 === 0) over = plain.some(function (s) { var r = s.getBoundingClientRect(), h = top.getBoundingClientRect().bottom; return r.height && !(s.classList.contains("box") && wide.matches) && r.top <= h + 1 && r.bottom >= innerHeight; });
     return over;
   }
 
@@ -226,11 +240,12 @@
       a = names[i]; b = names[i + 1]; moving = pos !== goal;
       ink(names[Math.max(1, Math.round(pos))]);
       if (hub) c = Math.max(0, Math.min(1, 2 - pos));
-      if (path) { var g = wayGoal(); way = still ? pos : pos < 1 ? pos : way + (g - way) * (1 - Math.exp(-dt * 7)); if (Math.abs(g - way) > 0.0005) moving = true; }
+      if (path) { var g = wayGoal(), was = way; way = still ? (even ? (pos > names.length - 1.5 ? path.length - 1 : 1) : pos) : pos < 1 ? pos : way + (g - way) * (1 - Math.exp(-dt * 7)); pace += (Math.abs(way - was) / Math.max(dt, 0.008) - pace) * 0.1; if (Math.abs(g - way) > 0.0005) moving = true; }
       // headings widen as their section is built
       sections.forEach(function (s, n) {
         // words fade out as they leave, so they never run under the menu
         var gone = Math.max(0, Math.min(1, (pos - n - 1) * 2.6)), box = s.firstElementChild;
+        if (s.classList.contains("flow")) gone = 0; // these scroll away under the menu
         if (s._gone !== gone) { s._gone = gone; box.style.opacity = 1 - gone; }
         var h = s.querySelector("[data-stretch]"); if (!h) return;
         var w = still ? 1 : Math.max(0, 1 - Math.abs(pos - (n + 1)) * 1.4), v = Math.round(112 + 13 * w * w * (3 - 2 * w));
@@ -247,6 +262,7 @@
     if (!wide.matches && !hub && sections.length) { var tall = -sections[sections.length - 1].getBoundingClientRect().top; if (tall > 0) B.shift = [B.shift[0], B.shift[1] + 2 * tall / innerHeight]; }
     B.draw(a, b, t, { view: path && camera(dt), time: time, ptr: still ? [0, 0] : ptr, raw: aim, push: still ? 0 : push, still: still });
     if (layer) serve(a, b, Math.max(0, Math.min(1, t)));
+    label();
     B.shift = sx; B.zoom = sz; dirty = false;
     // drop the resolution on slower devices
     if (++shown > 40 && !still) { slow = raw > 30 ? slow + 1 : Math.max(0, slow - 1); if (slow > 25) { slow = 0; B.lighter(); } }

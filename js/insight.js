@@ -1,4 +1,4 @@
-/* Two scenes for Khayyam Consultancy. "insight": data points rain down and pile up into a smooth landscape,
+/* Scenes for Khayyam Consultancy. "insight": data points rain down and pile up into a smooth landscape,
    with the same data drawn as two curves on the walls behind it.
    "net": a neural network at work, signals running from left to right. js/blocks.js calls draw() while one is on screen. */
 window.KhayyamInsight = function (gl, small) {
@@ -32,15 +32,15 @@ window.KhayyamInsight = function (gl, small) {
     vec2 r = abs(vP.xz) / vec2(A, B); float a = smoothstep(1., .86, max(r.x, r.y));
     o = vec4(c, a * smoothstep(.1, .6, uK)); }`;
 
-  // the two curves standing on the far edges
+  // the two curves stand on whichever edges are far from the camera, and fade while they change sides
   var WALL_V = HEAD + LAND + `
-  layout(location=0) in vec2 q; uniform mat4 uVP; uniform vec2 uShift; uniform bool uSide; out float vH, vY, vS;
-  void main(){ float s = q.x * (uSide ? B : A), h = side(s, uSide); vH = h; vY = q.y * h; vS = q.x; vec3 w = uSide ? vec3(-A - 1.2, vY * uK, s) : vec3(s, vY * uK, -B - 1.2);
+  layout(location=0) in vec2 q; uniform mat4 uVP; uniform vec2 uShift; uniform bool uSide; uniform float uFar; out float vH, vY, vS;
+  void main(){ float s = q.x * (uSide ? B : A), h = side(s, uSide); vH = h; vY = q.y * h; vS = q.x; vec3 w = uSide ? vec3(uFar * (A + 1.2), vY * uK, s) : vec3(s, vY * uK, uFar * (B + 1.2));
     gl_Position = uVP * vec4(w, 1.); gl_Position.xy += uShift * gl_Position.w; }`;
   var WALL_F = HEAD + `
-  uniform float uK; in float vH, vY, vS; out vec4 o;
+  uniform float uK, uClear; in float vH, vY, vS; out vec4 o;
   void main(){ float d = vH - vY, w = max(fwidth(vY), .001), e = smoothstep(w * 3.4, w * 2.2, d); float a = .10 + .16 * vY / max(vH, .1);
-    o = vec4(mix(vec3(.36, .80, .63), vec3(.97, .80, .45), e), mix(a, 1., e) * smoothstep(1., .93, abs(vS)) * smoothstep(.1, .7, uK)); }`;
+    o = vec4(mix(vec3(.36, .80, .63), vec3(.97, .80, .45), e), mix(a, 1., e) * uClear * smoothstep(1., .93, abs(vS)) * smoothstep(.1, .7, uK)); }`;
 
   // one point of data: it falls, rests on the landscape, then makes room for another
   var DOT_V = HEAD + LAND + `
@@ -135,10 +135,27 @@ window.KhayyamInsight = function (gl, small) {
     }
     gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.depthMask(false); var U = use(ready.wall); gl.bindVertexArray(ready.strip.v);
-    [0, 1].forEach(function (s) { gl.uniform1i(U.uSide, s); gl.drawArrays(gl.TRIANGLE_STRIP, 0, ready.strip.n); });
+    [0, 1].forEach(function (s) { var d = o.from[1 - s]; gl.uniform1i(U.uSide, s); gl.uniform1f(U.uFar, d > 0 ? -1 : 1); gl.uniform1f(U.uClear, Math.max(0, Math.min(1, (Math.abs(d) - 0.06) / 0.3))); gl.drawArrays(gl.TRIANGLE_STRIP, 0, ready.strip.n); });
     gl.depthMask(true); use(ready.land); gl.bindVertexArray(ready.mesh.v); gl.drawElements(gl.TRIANGLES, ready.mesh.n, gl.UNSIGNED_INT, 0);
     use(ready.dot); gl.bindVertexArray(ready.dots.v); gl.drawArrays(gl.POINTS, 0, ready.dots.n);
     gl.disable(gl.BLEND); gl.enable(gl.CULL_FACE);
   }
-  return { draw: draw, net: net };
+
+  /* ----- streams of data between the logo and the sectors, both ways ----- */
+  var LINK_V = HEAD + `
+  layout(location=0) in vec3 e; layout(location=1) in vec3 r; uniform mat4 uVP; uniform vec2 uShift; uniform float uTime, uK, uPx, uF; out vec4 vC;
+  void main(){ bool go = r.z > .5; float u = go ? fract(r.x + uTime * (.10 + .05 * r.y)) : r.x; if (go && r.y > .5) u = 1. - u;
+    vec3 p = mix(vec3(0., 8., -3.), e, u); p.y += 4. * u * (1. - u) * 5.5; if (go) p += vec3(sin(r.x * 60.), cos(r.x * 47.), sin(r.x * 83.)) * .28 * sin(u * 3.1416);
+    vC = go ? vec4(r.y > .5 ? vec3(.98, .78, .38) : vec3(.86, .97, .92), smoothstep(0., .1, u) * smoothstep(1., .9, u)) : vec4(.32, .72, .56, .75); vC.a *= smoothstep(.7, 1., uK);
+    gl_Position = uVP * vec4(p, 1.); gl_PointSize = (go ? .52 : .16) * uF * uPx * .5 / gl_Position.w; gl_Position.xy += uShift * gl_Position.w; }`;
+  var wire = null;
+  function links(o) {
+    if (!wire) {
+      var d = [], i; o.spots.forEach(function (p) { for (i = 0; i <= 90; i++) d.push(p[0], 3.4, p[2], i / 90, 0, 0); for (i = 0; i < 22; i++) d.push(p[0], 3.4, p[2], Math.random(), Math.random(), 1); });
+      wire = { p: program(LINK_V, DOT_F), v: object(d, [3, 3]) };
+    }
+    var U = wire.p.U; gl.useProgram(wire.p.P); gl.uniformMatrix4fv(U.uVP, false, o.vp); gl.uniform2f(U.uShift, o.shift[0], o.shift[1]); gl.uniform1f(U.uK, o.k); gl.uniform1f(U.uTime, o.still ? 4 : o.time); gl.uniform1f(U.uPx, o.px); gl.uniform1f(U.uF, o.f);
+    gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.bindVertexArray(wire.v.v); gl.drawArrays(gl.POINTS, 0, wire.v.n); gl.depthMask(true); gl.disable(gl.BLEND);
+  }
+  return { draw: draw, net: net, links: links };
 };
