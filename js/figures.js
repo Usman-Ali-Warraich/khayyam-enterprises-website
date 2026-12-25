@@ -235,13 +235,6 @@
   var TEAM = [[0, 0]]; [5, 10].forEach(function (n, k) { for (var i = 0; i < n; i++) TEAM.push([i / n * TAU + k * 0.31, 0.44 + k * 0.42]); });
   function member(n, t) { var m = TEAM[n], a = m[0] + t * (n > 5 ? 0.05 : -0.07) * (n ? 1 : 0); return [Math.cos(a) * m[1] * 1.12, 0.16 + (n === 0 ? 0.34 : n < 6 ? 0.15 : 0), Math.sin(a) * m[1]]; }
   var YEARS = [[62, 7], [71, 9], [69, 6], [84, 12], [97, 16]];
-  var candles = (function () { var g = random(23), y = 0.42, l = []; for (var i = 0; i < 40; i++) { var o = y; y += 0.0085 + Math.sin(i * 0.42) * 0.026 + (g() - 0.5) * 0.062; l.push([o, y, Math.max(o, y) + g() * 0.032, Math.min(o, y) - g() * 0.032, 0.35 + g() * 0.65]); } return l; })();
-  (function () { // use the full height of the chart
-    var a = Math.min.apply(null, candles.map(function (d) { return d[3]; })), b = Math.max.apply(null, candles.map(function (d) { return d[2]; }));
-    candles.forEach(function (d) { for (var i = 0; i < 4; i++) d[i] = 0.32 + (d[i] - a) / (b - a) * 0.72; });
-  })();
-  function average(n) { var l = []; candles.forEach(function (_, i) { if (i < n - 1) return; var s = 0; for (var j = 0; j < n; j++) s += candles[i - j][1]; l.push([-1.1 + i * 0.0565, s / n, 0]); }); return l; }
-  var fast = average(5), slow = average(15);
   SCENES.training = [
     { cam: [0.24, 0.1, 0.46], spin: 0.04,
       p: function (i, t) {
@@ -280,16 +273,6 @@
       over: function (c, P, t, k) {
         YEARS.forEach(function (y, n) { var x = -0.88 + n * 0.44; text(c, P, [x, -0.09, 0.3], "Year " + (n + 1), { a: 0.9 * k, size: 0.9 }); text(c, P, [x, y[0] / 100 * 0.92 + 0.09], Math.round(y[1] / y[0] * 100 * at(t, 1.2 + n * 0.18, 0.9)) + "%", { a: k * at(t, 1 + n * 0.18, 0.5), size: 1.2, weight: 750, col: GOLD }); });
         text(c, P.flat, [-1.18, 0.97], "Sales, profit and profit margin", { a: k, align: "left", size: 1.15, weight: 700 });
-      } },
-    { cam: [0, 0.02, 0.5], tall: 1.4, spin: 0, square: true,
-      p: function (i, t) { var n = i % 40, r = Math.floor(i / 40), g = at(t, 0.3 + n * 0.09, 0.4), v = candles[n][4] * 7; return [-1.1 + n * 0.0565, 0.012 + r * 0.03, 0, 0.0125, [104, 158, 140], r < v ? g * 0.85 : 0]; },
-      back: function (c, P, t, k) {
-        for (var i = 0; i < 5; i++) line(c, P, [[-1.14, 0.28 + i * 0.2], [1.14, 0.28 + i * 0.2]], DEEP, 1, k);
-        candles.forEach(function (d, n) { var g = at(t, 0.3 + n * 0.09, 0.35); if (!g) return; var x = -1.1 + n * 0.0565, up = d[1] >= d[0], col = up ? GREEN : RUST, m = (d[0] + d[1]) / 2, a = mix(m, d[0], g), b = mix(m, d[1], g); line(c, P, [[x, mix(m, d[3], g)], [x, mix(m, d[2], g)]], col, 1.8, k); face(c, P, [[x - 0.019, a], [x + 0.019, a], [x + 0.019, b + (up ? 0.004 : -0.004)], [x - 0.019, b + (up ? 0.004 : -0.004)]], col, k); });
-      },
-      over: function (c, P, t, k) {
-        line(c, P, cut(fast, (t - 0.8) / 3.4), GOLD, 3, k); line(c, P, cut(slow, (t - 1.6) / 2.8), SKY, 3, k);
-        text(c, P.flat, [-1.18, 0.97], "5-day average", { a: k, align: "left", col: GOLD }); text(c, P.flat, [-1.18, 0.97], "15-day average", { a: k, align: "left", col: SKY, dy: 1.45 }); text(c, P, [1.12, -0.07], "Volume", { a: 0.85 * k, align: "right", size: 0.9 });
       } }
   ];
   function person(c, x, y, r, col, a) {
