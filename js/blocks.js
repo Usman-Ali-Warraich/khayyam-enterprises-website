@@ -353,7 +353,7 @@
 
   /* ---------- engine ---------- */
   function Blocks(canvas) {
-    var gl = canvas.getContext("webgl2", { antialias: true, alpha: !!document.querySelector(".hub"), powerPreference: "high-performance" });
+    var gl = canvas.getContext("webgl2", { antialias: true, alpha: false, powerPreference: "high-performance" });
     if (!gl) return null;
     var prog = gl.createProgram();
     [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]].forEach(function (d) {
@@ -471,8 +471,7 @@
       if (cityOn && !o.still) up = growth(E, [F[0] + R[0] * ax + Up[0] * ay, F[1] + Up[1] * ay, F[2] + R[2] * ax + Up[2] * ay], o, full);
       else if (!cityOn || o.still) gl.uniform4fv(U.uGrow, new Float32Array(16).fill(999));
       if (up) extra();
-      me.bg = bg; var A1 = o.clear ? 0 : 1; // see-through on the home page's opening screen, so companies can pass behind the logo
-      gl.clearColor(bg[0] * A1, bg[1] * A1, bg[2] * A1, A1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.clearColor(bg[0], bg[1], bg[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.uniform1i(U.uShadow, 1); gl.disable(gl.CULL_FACE); gl.depthMask(false); gl.disable(gl.DEPTH_TEST);
       gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, N); if (up) floors();
       gl.uniform1i(U.uShadow, 0); gl.enable(gl.CULL_FACE); gl.depthMask(true); gl.enable(gl.DEPTH_TEST);

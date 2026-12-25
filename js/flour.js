@@ -164,7 +164,7 @@ window.KhayyamFlour = function (gl, small) {
     gl.disable(gl.CULL_FACE); gl.bindTexture(gl.TEXTURE_2D, ready.tex);
     gl.depthMask(false); use(ready.heap, true); mesh(ready.hill); use(ready.mesh, true); mesh(ready.sacks); gl.depthMask(true);
     use(ready.mesh, false); mesh(ready.sacks);
-    gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     use(ready.heap, false); mesh(ready.hill);
     gl.depthMask(false); use(ready.dust); gl.bindVertexArray(ready.grains.v); gl.drawArrays(gl.POINTS, 0, ready.grains.n);
     gl.depthMask(true); gl.disable(gl.BLEND); gl.enable(gl.CULL_FACE);
