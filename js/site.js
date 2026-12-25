@@ -23,7 +23,7 @@
     if (came && came.stage === names[1]) { pos = 1; time = came.time; }
   } catch (e) {}
 
-  /* ----- bakery pictures: they stand where the blocks would, and the cake turns with the pointer ----- */
+  /* ----- bakery pictures: they stand where the blocks would, and the cake keeps turning ----- */
   var treats = {}, layer = null;
   [].slice.call(document.querySelectorAll("main .treat")).forEach(function (img) {
     var k = img.dataset.treat; if (treats[k]) return;
@@ -31,29 +31,41 @@
     var e = img.cloneNode(); e.alt = ""; e.removeAttribute("class"); layer.appendChild(e);
     treats[k] = { el: e, w: -1 };
   });
-  var TURNS = 33, turns = [], turner = null, facing = -1;
-  function loadTurns() { // desktop only, after the page is ready
-    if (!treats.cake || turner || !wide.matches || still || (navigator.connection && navigator.connection.saveData)) return;
-    turner = document.createElement("canvas"); turner.width = turner.height = 760;
-    var left = TURNS;
-    for (var i = 0; i < TURNS; i++) { turns[i] = new Image(); turns[i].src = "images/bakery/turn/" + i + ".webp"; turns[i].decode().then(function () {
-      if (--left) return;
-      turner.dataset.treat = "cake"; treats.cake.el.replaceWith(turner); treats.cake.el = turner; treats.cake.w = -1;
-    }, function () {}); }
+  // The film holds the colours in its upper half and the see-through part in its lower half.
+  var spin = null;
+  function turning() {
+    if (!treats.cake || spin || still || (navigator.connection && navigator.connection.saveData)) return;
+    var c = document.createElement("canvas"), g = c.getContext("webgl", { premultipliedAlpha: true }), v = document.createElement("video"); if (!g) return;
+    spin = { v: v, draw: null }; c.width = c.height = 760; c.dataset.treat = "cake"; c.setAttribute("role", "img"); c.setAttribute("aria-label", treats.cake.el.alt);
+    v.muted = v.loop = v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto";
+    var P = g.createProgram();
+    [[g.VERTEX_SHADER, "attribute vec2 p; varying vec2 u; void main(){ u = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }"],
+     [g.FRAGMENT_SHADER, "precision mediump float; varying vec2 u; uniform sampler2D t; void main(){ float y = clamp(1. - u.y, .002, .998) * .5; float a = texture2D(t, vec2(u.x, y + .5)).g; a = clamp((a - .012) / .976, 0., 1.); gl_FragColor = vec4(texture2D(t, vec2(u.x, y)).rgb * a, a); }"]
+    ].forEach(function (d) { var h = g.createShader(d[0]); g.shaderSource(h, d[1]); g.compileShader(h); g.attachShader(P, h); });
+    g.linkProgram(P); g.useProgram(P); g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), g.STATIC_DRAW);
+    g.enableVertexAttribArray(0); g.bindAttribLocation(P, 0, "p"); g.vertexAttribPointer(g.getAttribLocation(P, "p"), 2, g.FLOAT, false, 0, 0);
+    g.bindTexture(g.TEXTURE_2D, g.createTexture()); [g.TEXTURE_WRAP_S, g.TEXTURE_WRAP_T].forEach(function (k) { g.texParameteri(g.TEXTURE_2D, k, g.CLAMP_TO_EDGE); }); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR);
+    g.viewport(0, 0, 760, 760); var last = -1;
+    spin.draw = function () {
+      if (v.readyState < 2 || v.currentTime === last) return; last = v.currentTime;
+      g.texImage2D(g.TEXTURE_2D, 0, g.RGB, g.RGB, g.UNSIGNED_BYTE, v); g.drawArrays(g.TRIANGLE_STRIP, 0, 4);
+      if (!c.parentNode) { c.style.cssText = treats.cake.el.style.cssText; treats.cake.el.replaceWith(c); treats.cake.el = c; }
+    };
   }
-  addEventListener("load", function () { setTimeout(loadTurns, 600); });
+
   function serve(a, b, t) {
+    if (!spin) turning();
+    if (spin) {
+      var on = !still && !document.hidden && (a === "cake" && t < 0.6 || b === "cake" && t > 0.3);
+      if (on && !spin.v.src) spin.v.src = "images/bakery/cake-turning.mp4"; // fetched only when the cake is about to show
+      if (on && spin.v.paused) { var go = spin.v.play(); if (go) go.catch(function () {}); } else if (!on && !spin.v.paused) spin.v.pause();
+      if (on) spin.draw();
+    }
     for (var k in treats) {
       var T = treats[k], w = (a === k ? 1 - t : 0) + (b === k ? t : 0), v = Math.max(0, Math.min(1, (w - 0.42) / 0.45)); v = v * v * (3 - 2 * v);
       var x = still ? 0 : ptr[0] * -8, y = (1 - v) * 90 * (b === k ? 1 : -0.6) + (still ? 0 : ptr[1] * 6);
       if (v === 0 && T.w === 0) continue;
       T.w = v; T.el.style.opacity = v; T.el.style.transform = "translate(-50%, -50%) translate(" + x.toFixed(1) + "px, " + y.toFixed(1) + "px) scale(" + (0.86 + 0.14 * v).toFixed(4) + ")";
-      if (T.el === turner) {
-        // the pointer turns the cake; when the picture first appears it turns into place
-        var f = Math.round(still ? 16 : Math.max(0, Math.min(TURNS - 1, 16 + ptr[0] * 15 + (1 - v) * 12)));
-        if (f === facing) continue; facing = f;
-        var c = turner.getContext("2d"); c.globalCompositeOperation = "copy"; c.drawImage(turns[f], 0, 0);
-      }
     }
   }
 
@@ -203,7 +215,7 @@
     ptr[0] += (aim[0] - ptr[0]) * 0.08; ptr[1] += (aim[1] - ptr[1]) * 0.08; push += (pushAim - push) * 0.08;
     var sx = B.shift, sz = B.zoom;
     if (c) { B.shift = [sx[0] + (hubShift[0] - sx[0]) * c, sx[1] + (hubShift[1] - sx[1]) * c]; B.zoom = sz + (hubZoom - sz) * c; }
-    B.draw(a, b, t, { time: time, ptr: still ? [0, 0] : ptr, push: still ? 0 : push, still: still });
+    B.draw(a, b, t, { time: time, ptr: still ? [0, 0] : ptr, raw: aim, push: still ? 0 : push, still: still });
     if (layer) serve(a, b, Math.max(0, Math.min(1, t)));
     B.shift = sx; B.zoom = sz; dirty = false;
     // drop the resolution on slower devices

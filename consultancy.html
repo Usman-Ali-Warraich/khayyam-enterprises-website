@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Khayyam Consultancy | Khayyam Enterprises</title>
-<meta name="description" content="Khayyam Consultancy. Data analysis, surveys, research, automation and dashboards for companies and researchers.">
+<meta name="description" content="Khayyam Consultancy. Research, data science, automation and dashboards for companies and researchers.">
 <meta name="theme-color" content="#0d3a2d">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Khayyam Enterprises">
 <meta property="og:title" content="Khayyam Consultancy">
-<meta property="og:description" content="Khayyam Consultancy. Data analysis, surveys, research, automation and dashboards for companies and researchers.">
+<meta property="og:description" content="Khayyam Consultancy. Research, data science, automation and dashboards for companies and researchers.">
 <meta property="og:url" content="https://usman-ali-warraich.github.io/khayyam-enterprises-website/consultancy.html">
 <meta property="og:image" content="https://usman-ali-warraich.github.io/khayyam-enterprises-website/images/share.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -27,18 +27,18 @@
   <button class="menu" type="button" aria-expanded="false" aria-controls="nav" hidden>Menu</button>
   <nav id="nav" aria-label="Main">
     <a href="index.html">Home</a>
-    <a href="about.html">About</a>
     <div class="drop">
       <a href="businesses.html" aria-current="true">Businesses</a><button type="button" aria-expanded="false" aria-controls="drop-list" aria-label="Show the four businesses"><svg viewBox="0 0 12 8" width="12" height="8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
       <div class="drop-list" id="drop-list">
         <ul>
           <li><a href="construction.html"><img src="images/logos/construction.svg" alt="" width="236" height="180"><span><b>Khayyam Construction &amp; Real Estate</b><small>Property and buildings</small></span></a></li>
-          <li><a href="trader.html"><img src="images/logos/trader.svg" alt="" width="236" height="180"><span><b>Khayyam Trader</b><small>Maida for bakeries</small></span></a></li>
+          <li><a href="trader.html"><img src="images/logos/trader.svg" alt="" width="236" height="180"><span><b>Khayyam Trader</b><small>Flour for bakeries</small></span></a></li>
           <li><a href="bakery.html"><img src="images/logos/bakery.svg" alt="" width="236" height="180"><span><b>Khayyam Bakery</b><small>Our family bakeries</small></span></a></li>
           <li><a href="consultancy.html" aria-current="page"><img src="images/logos/consultancy.svg" alt="" width="236" height="180"><span><b>Khayyam Consultancy</b><small>Data and research</small></span></a></li>
         </ul>
       </div>
     </div>
+    <a href="about.html">About</a>
     <a class="contact" href="contact.html">Contact</a>
   </nav>
   </div>
@@ -52,11 +52,11 @@
   <nav class="secs" aria-label="On this page">
     <a href="#overview">Overview</a>
     <a href="#services">Services</a>
-    <a href="#how">How we work</a>
-    <a href="#researchers">Researchers</a>
-    <a href="#experience">Sectors</a>
+    <a href="#data-science">Data science</a>
+    <a href="#researchers">Training</a>
+    <a href="#software">Software</a>
     <a href="#photos" hidden>Photos</a>
-    <a href="#team" hidden>Team</a>
+    <a href="#team" hidden>Who we are</a>
   </nav>
   </div>
 </header>
@@ -64,7 +64,7 @@
 <section class="part" data-stage="model" id="overview">
   <div class="words">
     <h1 data-stretch>Khayyam <br>Consultancy</h1>
-    <p>Data analysis, surveys, research, automation and dashboards for companies and researchers.</p>
+    <p>Research, data science, automation and dashboards for companies and researchers.</p>
     <div class="acts"><a class="go" href="https://wa.me/923450071313?text=Assalam%20o%20Alaikum%2C%20I%20would%20like%20to%20ask%20about%20Khayyam%20Consultancy." target="_blank" rel="noopener">Ask on WhatsApp</a><a class="go" href="contact.html">Contact us</a></div>
   </div>
 </section>
@@ -72,6 +72,7 @@
   <h2 id="services-title">What we do for companies</h2>
   <div class="svc-tabs" role="tablist" aria-label="Services" hidden>
     <button role="tab" id="tab-analysis" aria-controls="analysis" type="button">Data analysis</button>
+    <button role="tab" id="tab-ml" aria-controls="ml" type="button">Data science</button>
     <button role="tab" id="tab-surveys" aria-controls="surveys" type="button">Surveys</button>
     <button role="tab" id="tab-research" aria-controls="research" type="button">Research</button>
     <button role="tab" id="tab-automation" aria-controls="automation" type="button">Automation</button>
@@ -94,6 +95,19 @@
           <button type="button">Reset the points</button>
         </div>
           <figcaption>Drag a point: the line is fitted again. Sample data.</figcaption>
+        </figure>
+      </section>
+      <section class="svc" id="ml" role="tabpanel" aria-labelledby="tab-ml">
+        <div class="svc-words">
+          <h3>Let past data point to what comes next</h3>
+          <p>We train a model on your records and check it against results it has not seen, so you know how far to trust it.</p>
+          <ul><li>Demand and sales forecasts</li><li>Groups of similar customers</li><li>What drives a result, and by how much</li></ul>
+          <p class="tools"><b>Tools:</b> Python, R, SQL and Jupyter</p>
+          <a class="go" href="https://wa.me/923450071313?text=Assalam%20o%20Alaikum%2C%20I%20would%20like%20to%20ask%20Khayyam%20Consultancy%20about%20data%20science." target="_blank" rel="noopener">Ask about data science</a>
+        </div>
+        <figure>
+        <svg viewBox="0 0 640 372" role="img" aria-label="Sample forecast: twelve weeks of orders, then five weeks ahead with a range that widens"><path d="M54 289.0H630" stroke="#d3e3dc" stroke-width="1.5"/><text x="42" y="295.0" text-anchor="end" class="sm">40</text><path d="M54 207.0H630" stroke="#d3e3dc" stroke-width="1.5"/><text x="42" y="213.0" text-anchor="end" class="sm">60</text><path d="M54 125.00000000000003H630" stroke="#d3e3dc" stroke-width="1.5"/><text x="42" y="131.00000000000003" text-anchor="end" class="sm">80</text><path d="M54 43.0H630" stroke="#d3e3dc" stroke-width="1.5"/><text x="42" y="49.0" text-anchor="end" class="sm">100</text><path d="M450 149.60000000000002 L486 113 L522 91 L558 86 L594 53 L630 32 L630 136 L594 140 L558 155 L522 142 L486 146Z" fill="#d4722a" opacity=".2"/><path d="M450 20V330" stroke="#0f2a45" stroke-width="2" stroke-dasharray="5 6"/><polyline points="54,256 90,240 126,248 162,219 198,203 234,215 270,182 306,191 342,162 378,166 414,141 450,150" fill="none" stroke="#1f7a5c" stroke-width="4.5" stroke-linejoin="round"/><circle cx="54" cy="256" r="5.5" fill="#1f7a5c"/><circle cx="90" cy="240" r="5.5" fill="#1f7a5c"/><circle cx="126" cy="248" r="5.5" fill="#1f7a5c"/><circle cx="162" cy="219" r="5.5" fill="#1f7a5c"/><circle cx="198" cy="203" r="5.5" fill="#1f7a5c"/><circle cx="234" cy="215" r="5.5" fill="#1f7a5c"/><circle cx="270" cy="182" r="5.5" fill="#1f7a5c"/><circle cx="306" cy="191" r="5.5" fill="#1f7a5c"/><circle cx="342" cy="162" r="5.5" fill="#1f7a5c"/><circle cx="378" cy="166" r="5.5" fill="#1f7a5c"/><circle cx="414" cy="141" r="5.5" fill="#1f7a5c"/><circle cx="450" cy="150" r="5.5" fill="#1f7a5c"/><polyline points="450,150 486,129 522,117 558,121 594,96 630,84" fill="none" stroke="#d4722a" stroke-width="4.5" stroke-dasharray="11 8"/><path d="M54 330H630" stroke="#0f2a45" stroke-width="2"/><text x="54" y="360" text-anchor="start" class="sm">Week 1</text><text x="450" y="360" text-anchor="middle" class="sm">Now</text><text x="630" y="360" text-anchor="end" class="sm">Week 17</text><text x="438" y="40" text-anchor="end">What happened</text><text x="462" y="40" text-anchor="start">Forecast</text></svg>
+          <figcaption>Orders per week. Sample data.</figcaption>
         </figure>
       </section>
       <section class="svc" id="surveys" role="tabpanel" aria-labelledby="tab-surveys">
@@ -154,6 +168,71 @@
       </section>
   </div>
 </section>
+<section class="part" data-stage="net" id="data-science">
+  <div class="words">
+    <h2 data-stretch>Data science and <br>machine learning</h2>
+    <p>We train models on your past records to forecast, to group similar customers and to show what drives a result. Then we test them on data they have not seen.</p>
+    <a class="go" href="https://wa.me/923450071313?text=Assalam%20o%20Alaikum%2C%20I%20would%20like%20to%20ask%20Khayyam%20Consultancy%20about%20data%20science." target="_blank" rel="noopener">Ask about data science</a>
+  </div>
+</section>
+<section class="lab" id="code" aria-labelledby="lab-title">
+  <div class="lab-words">
+    <h2 id="lab-title">The code behind the result</h2>
+    <p>Models, reports and research all run on scripts we write, so the same work can be repeated and checked. You get the result in plain words, and the code if you want it.</p>
+    <div class="lab-tabs" role="tablist" aria-label="Examples" hidden>
+      <button role="tab" type="button" id="codetab-ml" aria-controls="code-ml">Machine learning</button>
+      <button role="tab" type="button" id="codetab-auto" aria-controls="code-auto">Automation</button>
+      <button role="tab" type="button" id="codetab-sem" aria-controls="code-sem">Research model</button>
+    </div>
+  </div>
+  <div class="codes-box">
+    <div class="code" id="code-ml" role="tabpanel" aria-labelledby="codetab-ml">
+      <p class="file">forecast.py</p>
+      <pre><code><span class="ln" style="--i:0"><i># Which orders are likely to arrive late?</i></span>
+<span class="ln" style="--i:1"><b>from</b> sklearn.ensemble <b>import</b> RandomForestClassifier</span>
+<span class="ln" style="--i:2"><b>from</b> sklearn.model_selection <b>import</b> train_test_split</span>
+<span class="ln" style="--i:3"> </span>
+<span class="ln" style="--i:4">X_train, X_test, y_train, y_test = <em>train_test_split</em>(</span>
+<span class="ln" style="--i:5">    orders[features], orders[<q>&quot;late&quot;</q>], test_size=<u>0.25</u>)</span>
+<span class="ln" style="--i:6"> </span>
+<span class="ln" style="--i:7">model = <em>RandomForestClassifier</em>(n_estimators=<u>300</u>)</span>
+<span class="ln" style="--i:8"><em>model.fit</em>(X_train, y_train)</span>
+<span class="ln" style="--i:9"> </span>
+<span class="ln" style="--i:10"><em>model.score</em>(X_test, y_test)</span></code></pre>
+      <div class="out" style="--i:12"><p>Sample output</p><p>Correct on orders it had not seen: 87%</p><p>Strongest signals: distance, order size, weekday</p></div>
+    </div>
+    <div class="code" id="code-auto" role="tabpanel" aria-labelledby="codetab-auto">
+      <p class="file">monday_report.py</p>
+      <pre><code><span class="ln" style="--i:0"><i># Every Monday: collect, check, calculate, send for review</i></span>
+<span class="ln" style="--i:1"><b>import</b> pandas as pd</span>
+<span class="ln" style="--i:2"> </span>
+<span class="ln" style="--i:3">files = [<q>&quot;sales.xlsx&quot;</q>, <q>&quot;stock.xlsx&quot;</q>, <q>&quot;costs.xlsx&quot;</q>]</span>
+<span class="ln" style="--i:4">data = <em>pd.concat</em>(<em>read_branch</em>(f) <b>for</b> f <b>in</b> files)</span>
+<span class="ln" style="--i:5"> </span>
+<span class="ln" style="--i:6">problems = <em>check</em>(data)          # missing days, negative stock</span>
+<span class="ln" style="--i:7">report = <em>summarise</em>(data, by=<q>&quot;branch&quot;</q>)</span>
+<span class="ln" style="--i:8"> </span>
+<span class="ln" style="--i:9"><em>save_dashboard</em>(report)</span>
+<span class="ln" style="--i:10"><em>notify</em>(<q>&quot;manager&quot;</q>, report, problems)</span></code></pre>
+      <div class="out" style="--i:12"><p>Sample output</p><p>3 files read, 2 rows need a look</p><p>Report ready for review</p></div>
+    </div>
+    <div class="code" id="code-sem" role="tabpanel" aria-labelledby="codetab-sem">
+      <p class="file">loyalty_model.R</p>
+      <pre><code><span class="ln" style="--i:0"><i># Does service quality lead to loyalty?</i></span>
+<span class="ln" style="--i:1"><b>library</b>(lavaan)</span>
+<span class="ln" style="--i:2"> </span>
+<span class="ln" style="--i:3">model = &quot;</span>
+<span class="ln" style="--i:4">  quality =~ speed + accuracy + courtesy</span>
+<span class="ln" style="--i:5">  loyalty =~ returns + referrals</span>
+<span class="ln" style="--i:6">  loyalty ~ quality</span>
+<span class="ln" style="--i:7">&quot;</span>
+<span class="ln" style="--i:8">fit = <em>sem</em>(model, data = survey)</span>
+<span class="ln" style="--i:9"> </span>
+<span class="ln" style="--i:10"><em>summary</em>(fit, standardized = TRUE)</span></code></pre>
+      <div class="out" style="--i:12"><p>Sample output</p><p>quality to loyalty: 0.52, p &lt; .001</p><p>CFI 0.96, RMSEA 0.05</p></div>
+    </div>
+  </div>
+</section>
 <section class="how" id="how" aria-labelledby="how-title">
   <h2 id="how-title">From your question to a decision</h2>
   <ol>
@@ -166,9 +245,24 @@
 </section>
 <section class="part" data-stage="fit" id="researchers">
   <div class="words">
-    <h2 data-stretch>For PhD and <br>MPhil research</h2>
-    <p>We help researchers analyse their data in SPSS, SmartPLS, AMOS, EViews and R.</p>
+    <h2 data-stretch>Training for <br>PhD and MPhil <br>students</h2>
+    <p>We teach you to carry out your own research: choosing the method, designing the questionnaire, running the analysis and reading the output.</p>
+    <a class="go" href="https://wa.me/923450071313?text=Assalam%20o%20Alaikum%2C%20I%20would%20like%20to%20ask%20Khayyam%20Consultancy%20about%20research%20training." target="_blank" rel="noopener">Ask about training</a>
   </div>
+</section>
+<section class="software" id="software" aria-labelledby="software-title">
+  <h2 id="software-title">Software we work in</h2>
+  <dl>
+    <div><dt>Statistics and econometrics</dt><dd>SPSS, Stata, EViews, Minitab, jamovi</dd></div>
+    <div><dt>Structural equation models</dt><dd>SmartPLS, AMOS</dd></div>
+    <div><dt>Programming</dt><dd>Python, R, SQL, Excel VBA, Google Apps Script</dd></div>
+    <div><dt>Dashboards and spreadsheets</dt><dd>Power BI, Tableau, Excel, Google Sheets</dd></div>
+    <div><dt>Interviews and other qualitative data</dt><dd>NVivo, RQDA, QualCoder, QDA Miner Lite</dd></div>
+    <div><dt>Coding tools</dt><dd>RStudio, Jupyter Notebook, Visual Studio Code</dd></div>
+    <div><dt>References and writing</dt><dd>Mendeley, Zotero, EndNote, Ref-n-Write, Grammarly, QuillBot</dd></div>
+    <div><dt>Finding and mapping literature</dt><dd>Elicit, Consensus, Perplexity, SciSpace, NotebookLM, ResearchRabbit, Connected Papers, Litmaps, Scite</dd></div>
+    <div><dt>AI assistants</dt><dd>ChatGPT, Claude, Gemini, Microsoft Copilot</dd></div>
+  </dl>
 </section>
 <section class="part" data-stage="data" id="experience">
   <div class="words">
@@ -182,7 +276,7 @@
   <div class="shots" hidden></div>
 </section>
 <section class="team" id="team" data-team="consultancy" aria-labelledby="team-title" hidden>
-  <h2 id="team-title">Our team</h2>
+  <h2 id="team-title">Who we are</h2>
   <ul></ul>
 </section>
 <section class="part" data-stage="logo-consultancy-end">
@@ -209,6 +303,7 @@
 <script src="js/demo.js"></script>
 <script src="js/services.js"></script>
 <script src="js/logo-grid.js"></script>
+<script src="js/flour.js"></script>
 <script src="js/blocks.js"></script>
 <script src="js/site.js"></script>
 <script src="js/menu.js"></script>

@@ -1,4 +1,4 @@
-/* Consultancy page: the services as tabs, and the small sample dashboard. */
+/* Consultancy page: the services as tabs, the code examples, and the small sample dashboard. */
 (function () {
   "use strict";
   var bar = document.querySelector(".svc-tabs"); if (!bar) return;
@@ -38,4 +38,23 @@
   }
   buttons.forEach(function (x, i) { x.addEventListener("click", function () { show(i); }); });
   show(0);
+})();
+
+/* code examples: each one types itself when it is chosen, or when it first comes on screen */
+(function () {
+  "use strict";
+  var lab = document.querySelector(".lab"); if (!lab) return;
+  var bar = lab.querySelector(".lab-tabs"), tabs = [].slice.call(bar.querySelectorAll("[role=tab]")), calm = matchMedia("(prefers-reduced-motion: reduce)");
+  function pick(i, focus) {
+    tabs.forEach(function (t, k) { t.setAttribute("aria-selected", k === i); t.tabIndex = k === i ? 0 : -1; document.getElementById(t.getAttribute("aria-controls")).hidden = k !== i; });
+    if (focus) tabs[i].focus({ preventScroll: true });
+  }
+  bar.hidden = false; pick(0);
+  tabs.forEach(function (t, i) {
+    t.addEventListener("click", function () { pick(i); });
+    t.addEventListener("keydown", function (e) { var d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); pick((i + d + tabs.length) % tabs.length, true); } });
+  });
+  if (calm.matches || !window.IntersectionObserver) return;
+  lab.classList.add("ready");
+  new IntersectionObserver(function (e, o) { if (e[0].isIntersecting) { lab.classList.add("run"); o.disconnect(); } }, { threshold: 0.15 }).observe(lab.querySelector(".codes-box"));
 })();

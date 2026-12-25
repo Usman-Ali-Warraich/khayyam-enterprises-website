@@ -20,11 +20,14 @@
     "logo-consultancy":  { bg: "--consultancy-pale", view: [0.0, 0.10, 47, 10.5] },
     city:   { bg: "--construction-bg", view: [0.62, 0.46, 59, 6.0] },
     "city-crane":  { shape: "city", bg: "--construction-bg", view: [1.15, 0.20, 42, 9.0] },
+    "city-plots": { shape: "city", bg: "--construction-bg", view: [-0.55, 0.78, 58, 3.0] },
+    "city-wide":  { shape: "city", bg: "--construction-bg", view: [0.2, 0.24, 66, 7.5] },
     flour:  { bg: "--trader-bg", view: [-0.42, 0.24, 43, 7.5] },
     "flour-sacks": { shape: "flour", bg: "--trader-bg", view: [0.6, 0.42, 43, 8.5] },
     cake:   { bg: "--bakery-bg", view: [0.45, 0.30, 43, 8.0] },
     pastry: { bg: "--bakery-bg", view: [-0.38, 0.62, 41, 2.0] },
     model:  { bg: "--consultancy-bg", view: [0.34, 0.20, 47, 9.0] },
+    net:    { bg: "--consultancy-bg", view: [0.42, 0.14, 46, 9.6] },
     fit:    { bg: "--consultancy-bg", view: [0.58, 0.34, 46, 6.5] },
     data:   { bg: "--consultancy-bg", view: [0.72, 0.46, 50, 5.0] }
   };
@@ -52,6 +55,8 @@
   function mix3(a, b, t) { return [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)]; }
   function clamp(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
   function ease(t) { return t * t * (3 - 2 * t); }
+
+  var TOWERS = [], EXTRA = []; // filled by the city shape
 
   function Shape() { this.items = []; }
   Shape.prototype.add = function (x, y, z, sx, sy, sz, c, flag) {
@@ -130,6 +135,16 @@
 
     city: function () {
       var s = new Shape(), r = rng(21), lots = 9, pitch = 3.7, i, j, f, q;
+      TOWERS = []; EXTRA = [];
+      // floors that wait inside a building until somebody points at it
+      function reserve(x, z, base, more, col, w) {
+        TOWERS.push({ x: x, z: z, top: base, more: more * 0.78, w: w });
+        for (var f = 0; f < more; f++) {
+          var e = f * 0.78;
+          for (var q = 0; q < 4; q++) EXTRA.push([x + (q & 1 ? 0.62 : -0.62), base + e, z + (q & 2 ? 0.62 : -0.62), 1.12, small ? 0.6 : 0.36, 1.12, col[0], col[1], col[2], -e - 0.01]);
+          if (!small) { var g = col === WHITE ? GLASS : DEEP; EXTRA.push([x, base + 0.3 + e, z, 2.16, 0.42, 2.16, g[0], g[1], g[2], -e - 0.01]); }
+        }
+      }
       for (i = 0; i < lots; i++) for (j = 0; j < lots; j++) {
         var x = (i - 4) * pitch + (i > 5 ? 1.2 : i > 2 ? 0 : -1.2), z = (j - 4) * pitch + (j > 5 ? 1.2 : j > 2 ? 0 : -1.2);
         s.add(x, 0.06, z, 3.3, 0.12, 3.3, PALE);
@@ -139,13 +154,15 @@
           [[0, 1.5, 3, 0.14], [0, -1.5, 3, 0.14], [1.5, 0, 0.14, 3], [-1.5, 0, 0.14, 3]].forEach(function (b) {
             s.add(x + b[0], 0.3, z + b[1], b[2], 0.45, b[3], BLUE);
           });
+          reserve(x, z, 0.5, 12, BLUE, 1.6); // an empty plot gets a whole new building
           continue;
         }
         var floors = Math.round(3 + r() * 5 + near * r() * 17), col = pick > 0.84 ? BLUE : pick > 0.7 ? SKY : WHITE;
         for (f = 0; f < floors; f++) for (q = 0; q < 4; q++)
           s.add(x + (q & 1 ? 0.62 : -0.62), 0.5 + f * 0.78, z + (q & 2 ? 0.62 : -0.62), 1.12, small ? 0.6 : 0.36, 1.12, col);
         if (!small) for (f = 0; f < floors; f++) s.add(x, 0.8 + f * 0.78, z, 2.16, 0.42, 2.16, col === WHITE ? GLASS : DEEP); // window bands
-        s.add(x, 0.3 + floors * 0.78, z, 1.7, 0.3, 1.7, GREY);
+        s.add(x, 0.3 + floors * 0.78, z, 1.7, 0.3, 1.7, GREY, 3);
+        reserve(x, z, 0.5 + floors * 0.78, Math.round(8 + floors * 0.75), col, 1.25);
       }
       // tower crane over a half-built frame
       var cx = 2 * pitch + 1.2, cz = 2 * pitch + 1.2, k;
@@ -161,34 +178,10 @@
       return s;
     },
 
+    // The sacks and the flour are drawn by js/flour.js: the blocks shrink away where they stand.
     flour: function () {
-      var s = new Shape(), r = rng(8), i;
-      // sacks: pillow shapes, a blue band round the middle
-      function sack(cx, cy, cz, turn) {
-        var hx = 4.1, hy = 1.55, hz = 2.5, u = 0.52 * D, na = Math.ceil(8 / D), nb = Math.ceil(3 / D), nc = Math.ceil(5 / D), a, b, c, co = Math.cos(turn), si = Math.sin(turn);
-        function inside(x, y, z) {
-          return Math.pow(Math.abs(x / hx), 4) + Math.pow(Math.abs(y / hy), 2.4) + Math.pow(Math.abs(z / hz), 4) <= 1;
-        }
-        for (a = -na; a <= na; a++) for (b = -nb; b <= nb; b++) for (c = -nc; c <= nc; c++) {
-          var x = a * u, y = b * u, z = c * u;
-          if (!inside(x, y, z)) continue;
-          if (inside(x + u, y, z) && inside(x - u, y, z) && inside(x, y + u, z) && inside(x, y - u, z) && inside(x, y, z + u) && inside(x, y, z - u)) continue;
-          s.add(cx + x * co + z * si, cy + y, cz - x * si + z * co, u, u, u, Math.abs(x) < 0.8 ? SKY : Math.abs(x) > 3.4 && Math.abs(x) < 3.8 ? PALE : CREAM);
-        }
-      }
-      sack(-10.5, 1.6, -5, 0); sack(-1.6, 1.6, -5.4, 0); sack(-6.2, 4.75, -5.2, 0); sack(-6, 7.9, -5.2, 0);
-      // a heap of maida, with more pouring on to it
-      var H = 8.2, R = 9.5, hx = 6.5, hz = 3;
-      while (s.items.length < N - 330) {
-        var q = Math.sqrt(r()), an = r() * 6.2832, w = (0.5 + r() * 0.42) * (small ? 1 : 0.78);
-        var top = H * Math.pow(1 - q, 1.15) + Math.sin(an * 3) * 0.25 * q;
-        var t = 0.93 + r() * 0.07;
-        s.add(hx + Math.cos(an) * q * R, Math.max(w / 2, top - w * 0.3), hz + Math.sin(an) * q * R, w, w, w, [t, t, t * 0.985]);
-      }
-      for (i = 0; i < 330; i++) {
-        var p = Math.sqrt(r()) * 0.85, o = r() * 6.2832, g = 0.16 + r() * 0.22;
-        s.add(hx + Math.cos(o) * p, r() * 15, hz + Math.sin(o) * p, g, g, g, WHITE, 1);
-      }
+      var s = new Shape(), r = rng(8);
+      for (var i = 0; i < 900; i++) { var a = r() * 6.2832, d = Math.sqrt(r()) * 8; s.add(4 + Math.cos(a) * d, r() * 7, Math.sin(a) * d, 0, 0, 0, CREAM); }
       return s;
     },
 
@@ -243,6 +236,22 @@
       return s;
     },
 
+    net: function () {
+      // a small neural network: numbers go in on the left, an answer comes out on the right
+      var s = new Shape(), r = rng(12), A = hex("--consultancy-dark"), B = hex("--consultancy"), i, j, k;
+      var L = [[-15, 5, 3.6], [-5, 7, 2.75], [5, 7, 2.75], [15, 3, 4.6]], at = L.map(function (l) { var o = []; for (var q = 0; q < l[1]; q++) o.push([l[0], 10.4 + (q - (l[1] - 1) / 2) * l[2], ((q % 2) - 0.5) * 2.4]); return o; });
+      at.forEach(function (l, n) { l.forEach(function (p, q) {
+        var col = n === 0 ? SKY : n === 3 ? GOLD : WHITE, R = n === 3 ? 1.35 : 1.05, u = 0.42 * (small ? 1.2 : 0.9), m = Math.ceil(R / u);
+        for (var a = -m; a <= m; a++) for (var b = -m; b <= m; b++) for (var c = -m; c <= m; c++) { var d = Math.hypot(a, b, c) * u; if (d <= R && d > R - u * 1.1) s.add(p[0] + a * u, p[1] + b * u, p[2] + c * u, u, u, u, col, 4 + (n * 0.28) % 1); }
+      }); });
+      for (i = 0; i < 3; i++) at[i].forEach(function (p) { at[i + 1].forEach(function (q) {
+        var w = r(), strong = w > 0.8, th = strong ? 0.24 : 0.12, n = small ? 7 : 14, c = strong ? GOLD : mix3(B, A, 0.35 + w * 0.6);
+        for (k = 1; k < n; k++) { var t = 0.07 + 0.86 * k / n; s.add(mix(p[0], q[0], t), mix(p[1], q[1], t), mix(p[2], q[2], t), th * 2, th, th, c, 4 + ((i + t) * 0.28) % 1); }
+      }); });
+      for (i = 0; i < 40; i++) for (j = 0; j < 24; j++) { var h = r() < 0.16 ? 0.3 + r() * 1.1 : 0.12; s.add((i - 19.5) * 1.05, h / 2, (j - 11.5) * 1.05, 0.5, h, 0.5, mix3(B, A, r() * 0.7)); }
+      return s;
+    },
+
     fit: function () {
       // observations, then the plane that fits them
       var s = new Shape(), r = rng(17), A = hex("--consultancy-dark"), B = hex("--consultancy"), i, j;
@@ -280,11 +289,14 @@
   layout(location=2) in vec3 p0; layout(location=3) in vec3 s0; layout(location=4) in vec3 c0; layout(location=5) in float f0;
   layout(location=6) in vec3 p1; layout(location=7) in vec3 s1; layout(location=8) in vec3 c1; layout(location=9) in float f1;
   layout(location=10) in vec3 rnd;
-  uniform mat4 uVP; uniform float uT, uTime, uTumble, uPush; uniform vec3 uPtr, uShade; uniform bool uShadow; uniform vec2 uShift;
+  uniform mat4 uVP; uniform float uT, uTime, uTumble, uPush; uniform vec3 uPtr, uShade; uniform bool uShadow; uniform vec2 uShift; uniform vec4 uGrow[4]; // building: x, z, extra height now
   out vec3 vCol;
   void alive(inout vec3 p, inout vec3 s, float f){
     if (f > .5 && f < 1.5) { p.y = mod(p.y - uTime * 12., 15.) + 7.4; s *= smoothstep(22.4, 18., p.y); s.y *= 2.; }
-    if (f > 1.5) { s.y *= 1. + .13 * sin(uTime * 1.3 + p.x * .33 + p.z * .22); p.y = s.y * .5; }
+    if (f > 2.5 && f < 3.5) for (int i = 0; i < 4; i++) if (abs(p.x - uGrow[i].x) < 1.6 && abs(p.z - uGrow[i].y) < 1.6) p.y += uGrow[i].z; // a roof rides up
+    if (f < 0.) { float up = 0.; for (int i = 0; i < 4; i++) if (abs(p.x - uGrow[i].x) < 1.6 && abs(p.z - uGrow[i].y) < 1.6) up = max(up, uGrow[i].z); s *= smoothstep(-f - .05, -f + .5, up); }
+    if (f > 3.5) { float k = pow(.5 + .5 * sin(uTime * 2.2 - (f - 4.) * 6.2832), 8.); s *= 1. + .5 * k; } // a signal running through a network
+    if (f > 1.5 && f < 2.5) { s.y *= 1. + .13 * sin(uTime * 1.3 + p.x * .33 + p.z * .22); p.y = s.y * .5; }
   }
   vec3 turn(vec3 v, float a, float b){
     float c = cos(a), s = sin(a); v = vec3(c*v.x + s*v.z, v.y, c*v.z - s*v.x);
@@ -345,11 +357,11 @@
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
     gl.useProgram(prog);
     var U = {};
-    ["uVP", "uT", "uTime", "uTumble", "uPush", "uPtr", "uShade", "uShadow", "uShift"].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
+    ["uVP", "uT", "uTime", "uTumble", "uPush", "uPtr", "uShade", "uShadow", "uShift", "uGrow"].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
 
     function buf(data) { var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); return b; }
     gl.bindVertexArray(gl.createVertexArray());
-    buf(cube());
+    var cubeBuf = buf(cube());
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0);
     gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12);
     var r = rng(77), rand = new Float32Array(N * 3).map(function () { return r(); });
@@ -370,6 +382,45 @@
     }
     gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE);
 
+    // extra floors for the city, drawn only while a building is up
+    var vao = gl.getParameter(gl.VERTEX_ARRAY_BINDING), extraVao = null, grown = [], lastPoint = -9, nextIdle = 2, clock = 0;
+    function extra() {
+      if (extraVao) return;
+      extraVao = gl.createVertexArray(); gl.bindVertexArray(extraVao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, cubeBuf);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12);
+      var d = new Float32Array(EXTRA.length * STRIDE); EXTRA.forEach(function (e, i) { d.set(e, i * STRIDE); }); buf(d);
+      [0, 1].forEach(function (slot) { [[3, 0], [3, 12], [3, 24], [1, 36]].forEach(function (a, i) {
+        var loc = 2 + slot * 4 + i; gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, a[0], gl.FLOAT, false, STRIDE * 4, a[1]); gl.vertexAttribDivisor(loc, 1);
+      }); });
+      gl.bindVertexArray(vao);
+    }
+    // the building under the pointer goes up, the one before it comes down
+    function growth(E, dir, o, on) {
+      var hit = null, best = 1e9, dt = Math.min(0.05, Math.max(0, o.time - clock)); clock = o.time;
+      if (on && dir && o.push > 0.05) {
+        TOWERS.forEach(function (T) {
+          var up = 0, t0 = 0, t1 = 1e9, k; grown.forEach(function (g) { if (g.T === T) up = g.h; });
+          [[T.x - T.w, T.x + T.w], [0, T.top + up + 0.4], [T.z - T.w, T.z + T.w]].forEach(function (b, i) {
+            var p = (b[0] - E[i]) / dir[i], q = (b[1] - E[i]) / dir[i]; t0 = Math.max(t0, Math.min(p, q)); t1 = Math.min(t1, Math.max(p, q));
+          });
+          if (t0 < t1 && t0 < best) { best = t0; hit = T; }
+        });
+        lastPoint = o.time;
+      } else if (on && o.time - lastPoint > 2.5) { // nobody is pointing: the city keeps building by itself
+        if (o.time > nextIdle || o.time < nextIdle - 9) { me.idle = TOWERS[Math.floor(Math.random() * TOWERS.length)]; nextIdle = o.time + 2.4; }
+        hit = me.idle;
+      }
+      if (hit && !grown.some(function (g) { return g.T === hit; })) { if (grown.length > 3) grown.shift(); grown.push({ T: hit, h: 0, v: 0 }); }
+      var data = new Float32Array(16).fill(999);
+      grown = grown.filter(function (g, i) {
+        var aim = g.T === hit ? g.T.more : 0; g.h += (aim - g.h) * (1 - Math.exp(-dt * (aim ? 4.2 : 3)));
+        data.set([g.T.x, g.T.z, g.h, 0], i * 4); return aim || g.h > 0.03;
+      });
+      gl.uniform4fv(U.uGrow, data); return grown.length > 0;
+    }
+    var flour = window.KhayyamFlour ? window.KhayyamFlour(gl, small) : null;
+
     var W = 1, H = 1, quality = 1, me = this;
     this.shift = [0, 0]; this.zoom = 1;
     this.resize = function () {
@@ -383,6 +434,7 @@
 
     // a, b: shape names. t: 0..1 between them. o: {time, ptr:[x,y], push, still}
     this.draw = function (a, b, t, o) {
+      gl.useProgram(prog); gl.bindVertexArray(vao);
       bind(a, 0); bind(b, 1);
       var A = STAGES[a], B = STAGES[b], k = ease(clamp(t)), v = A.view.map(function (x, i) { return mix(x, B.view[i], k); });
       if (a === "land") A = { c: B.c, d: B.d, view: A.view }; // a page opens on its own colour
@@ -402,15 +454,25 @@
       // pointer, on a plane through the middle of the shape
       var px = (o.ptr[0] - me.shift[0]) * dist / X, py = (o.ptr[1] - me.shift[1]) * dist / f;
       gl.uniformMatrix4fv(U.uVP, false, M);
-      gl.uniform1f(U.uT, t); gl.uniform1f(U.uTime, o.time); gl.uniform1f(U.uTumble, o.still ? 0 : 1); gl.uniform1f(U.uPush, o.push);
+      me.t = t; gl.uniform1f(U.uT, t); gl.uniform1f(U.uTime, o.time); gl.uniform1f(U.uTumble, o.still ? 0 : 1); gl.uniform1f(U.uPush, o.push * (1 - near(a, b, t, "city")));
       gl.uniform3f(U.uPtr, R[0] * px + Up[0] * py, v[3] + Up[1] * py, R[2] * px + Up[2] * py);
       gl.uniform3f(U.uShade, sh[0], sh[1], sh[2]); gl.uniform2f(U.uShift, me.shift[0], me.shift[1]);
+      var cityOn = near(a, b, t, "city"), full = cityOn > 0.98, rawp = o.raw || o.ptr;
+      var ax = (rawp[0] - me.shift[0]) / X, ay = (rawp[1] - me.shift[1]) / f, up = false;
+      if (cityOn && !o.still) up = growth(E, [F[0] + R[0] * ax + Up[0] * ay, F[1] + Up[1] * ay, F[2] + R[2] * ax + Up[2] * ay], o, full);
+      else if (!cityOn || o.still) gl.uniform4fv(U.uGrow, new Float32Array(16).fill(999));
+      if (up) extra();
       gl.clearColor(bg[0], bg[1], bg[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.uniform1i(U.uShadow, 1); gl.disable(gl.CULL_FACE); gl.depthMask(false); gl.disable(gl.DEPTH_TEST);
-      gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, N);
+      gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, N); if (up) floors();
       gl.uniform1i(U.uShadow, 0); gl.enable(gl.CULL_FACE); gl.depthMask(true); gl.enable(gl.DEPTH_TEST);
-      gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, N);
+      gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, N); if (up) floors();
+      var powder = flour ? near(a, b, t, "flour") : 0;
+      if (powder) flour.draw({ vp: M, shift: me.shift, shade: sh, k: powder, time: o.time, still: o.still, px: canvas.height, f: f });
     };
+    function floors() { gl.bindVertexArray(extraVao); gl.uniform1f(U.uT, 1); gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, EXTRA.length); gl.bindVertexArray(vao); gl.uniform1f(U.uT, me.t); }
+    // how much of a scene is on screen, 0 to 1
+    function near(a, b, t, name) { t = clamp(t); return ((STAGES[a].shape || a) === name ? 1 - t : 0) + ((STAGES[b].shape || b) === name ? t : 0); }
     this.ok = true;
   }
 
