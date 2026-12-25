@@ -80,8 +80,18 @@
   }
 
   // Company pages: the camera follows the page itself, so it keeps turning between the sections as well.
-  var path = document.body.classList.contains("company") && KhayyamBlocks.paths[(names[names.length - 1].match(/^logo-(.+)-end$/) || [])[1]], way = 1;
+  var path = document.body.classList.contains("company") && KhayyamBlocks.paths[(names[names.length - 1].match(/^logo-(.+)-end$/) || [])[1]], way = 1, start = pos === 1 ? 1 : 0, veil = null;
   if (path && path.length !== names.length) path = null;
+  if (path) { veil = document.createElement("div"); veil.className = "veil"; canvas.after(veil); }
+  // the view at this point of the page; a visitor from the home page starts at the view the home page ended with
+  function camera(dt) {
+    var v = KhayyamBlocks.along(path, way), s = KhayyamBlocks.stages[names[1]].view;
+    start = still ? 0 : Math.max(0, start - dt / 1.6); var k = start * start * (3 - 2 * start);
+    // close up, the buildings fade out behind the words
+    var o = Math.max(0, Math.min(1, (49 - v[2]) / 11)); if (names[1] !== "city") o = 0;
+    if (veil._o !== o) { veil._o = o; veil.style.opacity = o; }
+    return k ? v.map(function (x, i) { return x + (s[i] - x) * k; }) : v;
+  }
   function wayGoal() {
     var tops = sections.map(function (s) { return s.getBoundingClientRect().top; }), i = 0;
     while (i < tops.length - 2 && tops[i + 1] <= 0) i++;
@@ -235,7 +245,7 @@
     if (c) { B.shift = [sx[0] + (hubShift[0] - sx[0]) * c, sx[1] + (hubShift[1] - sx[1]) * c]; B.zoom = sz + (hubZoom - sz) * c; }
     // on a phone the last section can be taller than the screen: then its picture scrolls away with the page
     if (!wide.matches && !hub && sections.length) { var tall = -sections[sections.length - 1].getBoundingClientRect().top; if (tall > 0) B.shift = [B.shift[0], B.shift[1] + 2 * tall / innerHeight]; }
-    B.draw(a, b, t, { view: path && KhayyamBlocks.along(path, way), time: time, ptr: still ? [0, 0] : ptr, raw: aim, push: still ? 0 : push, still: still });
+    B.draw(a, b, t, { view: path && camera(dt), time: time, ptr: still ? [0, 0] : ptr, raw: aim, push: still ? 0 : push, still: still });
     if (layer) serve(a, b, Math.max(0, Math.min(1, t)));
     B.shift = sx; B.zoom = sz; dirty = false;
     // drop the resolution on slower devices

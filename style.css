@@ -72,6 +72,8 @@ header { position: fixed; inset: 0 0 auto; z-index: 5; background: #fff; color: 
 /* bakery pictures, drawn for this site */
 .treat { display: block; width: min(100%, 560px); height: auto; margin: 24px 0; }
 .live main .treat { display: none; }
+.veil { position: fixed; inset: 0; height: 100vh; height: 100lvh; pointer-events: none; opacity: 0; background: linear-gradient(90deg, var(--construction-bg) 34%, transparent 58%); }
+@media (max-width: 820px) { .veil { background: linear-gradient(0deg, var(--construction-bg) 49%, transparent 62%); } }
 .treats { position: fixed; inset: 0; height: 100vh; height: 100svh; pointer-events: none; overflow: hidden; }
 .treats > * { position: absolute; left: 71%; top: calc(50% + (var(--top) + var(--bar)) / 2); margin: 0; width: min(50vw, 84vh); height: auto; opacity: 0; will-change: transform, opacity; }
 .treats > [data-treat="pastry"] { width: min(55vw, 118vh); }
