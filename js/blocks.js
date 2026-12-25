@@ -33,10 +33,28 @@
     data:   { bg: "--consultancy-bg", view: [0.72, 0.46, 50, 5.0] }
   };
 
-  // the same logos, standing a little further back, at the end of each company page
-  ["construction", "trader", "bakery", "consultancy"].forEach(function (k) {
-    STAGES["logo-" + k + "-end"] = { shape: "logo-" + k, bg: "--" + k + "-pale", view: [0.0, 0.10, 54, 10.5] };
+  // Company pages: the camera only ever turns one way and moves closer, from the first section to the logo at the end.
+  // One view per section, starting with the opening. The logo has to end facing front: 0 or a full turn.
+  var TURN = 2 * Math.PI, PATHS = {
+    construction: [[0, 0.40, 61, 6.0], [0.62, 0.46, 59, 6.0], [2.04, 0.40, 57.6, 6.4], [3.45, 0.34, 56.2, 6.9], [4.87, 0.27, 54.8, 7.4], [TURN, 0.10, 52, 0]],
+    trader: [[-1.0, 0.20, 45, 7.5], [-0.42, 0.24, 43, 7.5], [2.93, 0.30, 41, 7.6], [TURN, 0.10, 39.5, 0]],
+    bakery: [[-1.6, 0.16, 58, 8], [-1.1, 0.30, 56, 8], [-0.55, 0.30, 55, 6], [0, 0.10, 54, 0]],
+    consultancy: [[1.0, 0.34, 49, 4.6], [0.55, 0.40, 47, 4.6], [0.36, 0.18, 46, 9.6], [0.18, 0.42, 45, 5.0], [0, 0.10, 44, 0]]
+  };
+  // the logo at the end is made smaller by the same amount as the camera comes closer
+  Object.keys(PATHS).forEach(function (k) {
+    var v = PATHS[k][PATHS[k].length - 1]; v[3] = 10.5 * v[2] / 54;
+    STAGES["logo-" + k + "-end"] = { bg: "--" + k + "-pale", view: v };
   });
+  // a smooth line through the views; w counts sections and may be a fraction
+  function along(path, w) {
+    var i = Math.max(0, Math.min(path.length - 2, Math.floor(w))), t = Math.max(0, Math.min(1, w - i));
+    var a = path[Math.max(0, i - 1)], b = path[i], c = path[i + 1], d = path[Math.min(path.length - 1, i + 2)];
+    return b.map(function (_, n) {
+      if (n === 0 || n === 2) return b[n] + (c[n] - b[n]) * t; // turn and distance: even, never back
+      return b[n] + 0.5 * t * (c[n] - a[n] + t * (2 * a[n] - 5 * b[n] + 4 * c[n] - d[n] + t * (3 * (b[n] - c[n]) + d[n] - a[n])));
+    });
+  }
 
   /* ---------- helpers ---------- */
   function rng(seed) {
@@ -280,6 +298,9 @@
       return s;
     }
   };
+  Object.keys(PATHS).forEach(function (k) {
+    SHAPES["logo-" + k + "-end"] = function () { var s = logo(k), f = STAGES["logo-" + k + "-end"].view[2] / 54; s.items.forEach(function (b) { for (var i = 0; i < 6; i++) b[i] *= f; }); return s; };
+  });
 
   /* ---------- shaders ---------- */
   var VERT = `#version 300 es
@@ -436,7 +457,7 @@
     this.draw = function (a, b, t, o) {
       gl.useProgram(prog); gl.bindVertexArray(vao);
       bind(a, 0); bind(b, 1);
-      var A = STAGES[a], B = STAGES[b], k = ease(clamp(t)), v = A.view.map(function (x, i) { return mix(x, B.view[i], k); });
+      var A = STAGES[a], B = STAGES[b], k = ease(clamp(t)), v = o.view || A.view.map(function (x, i) { return mix(x, B.view[i], k); });
       if (a === "land") A = { c: B.c, d: B.d, view: A.view }; // a page opens on its own colour
       var bg = mix3(A.c, B.c, ease(clamp(t * 1.6 - 0.2))), sh = mix3(A.d, B.d, ease(clamp(t * 1.6 - 0.2)));
       var sway = o.still ? 0 : Math.sin(o.time * 0.35) * 0.07;
@@ -480,5 +501,5 @@
     this.ok = true;
   }
 
-  window.KhayyamBlocks = { create: function (c) { var b = new Blocks(c); return b && b.ok ? b : null; }, stages: STAGES };
+  window.KhayyamBlocks = { create: function (c) { var b = new Blocks(c); return b && b.ok ? b : null; }, stages: STAGES, paths: PATHS, along: along };
 })();

@@ -79,6 +79,15 @@
     return g;
   }
 
+  // Company pages: the camera follows the page itself, so it keeps turning between the sections as well.
+  var path = document.body.classList.contains("company") && KhayyamBlocks.paths[(names[names.length - 1].match(/^logo-(.+)-end$/) || [])[1]], way = 1;
+  if (path && path.length !== names.length) path = null;
+  function wayGoal() {
+    var tops = sections.map(function (s) { return s.getBoundingClientRect().top; }), i = 0;
+    while (i < tops.length - 2 && tops[i + 1] <= 0) i++;
+    return 1 + i + Math.max(0, Math.min(1, -tops[i] / (tops[i + 1] - tops[i])));
+  }
+
   /* ----- one shape rebuilds straight into the next (home page logos, picker page) ----- */
   var from = "land", to = names[1], run = 0, want = to;
   function rebuild(dt, secs) {
@@ -207,6 +216,7 @@
       a = names[i]; b = names[i + 1]; moving = pos !== goal;
       ink(names[Math.max(1, Math.round(pos))]);
       if (hub) c = Math.max(0, Math.min(1, 2 - pos));
+      if (path) { var g = wayGoal(); way = still ? pos : pos < 1 ? pos : way + (g - way) * (1 - Math.exp(-dt * 7)); if (Math.abs(g - way) > 0.0005) moving = true; }
       // headings widen as their section is built
       sections.forEach(function (s, n) {
         // words fade out as they leave, so they never run under the menu
@@ -223,7 +233,9 @@
     if (!still && covered()) return; // nothing of the picture shows
     var sx = B.shift, sz = B.zoom;
     if (c) { B.shift = [sx[0] + (hubShift[0] - sx[0]) * c, sx[1] + (hubShift[1] - sx[1]) * c]; B.zoom = sz + (hubZoom - sz) * c; }
-    B.draw(a, b, t, { time: time, ptr: still ? [0, 0] : ptr, raw: aim, push: still ? 0 : push, still: still });
+    // on a phone the last section can be taller than the screen: then its picture scrolls away with the page
+    if (!wide.matches && !hub && sections.length) { var tall = -sections[sections.length - 1].getBoundingClientRect().top; if (tall > 0) B.shift = [B.shift[0], B.shift[1] + 2 * tall / innerHeight]; }
+    B.draw(a, b, t, { view: path && KhayyamBlocks.along(path, way), time: time, ptr: still ? [0, 0] : ptr, raw: aim, push: still ? 0 : push, still: still });
     if (layer) serve(a, b, Math.max(0, Math.min(1, t)));
     B.shift = sx; B.zoom = sz; dirty = false;
     // drop the resolution on slower devices
