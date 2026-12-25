@@ -22,13 +22,26 @@
 <a class="skip" href="#main">Skip to content</a>
 <canvas id="blocks" aria-hidden="true"></canvas>
 <header>
+  <div class="top">
   <a class="brand" href="index.html" aria-label="Khayyam Enterprises, home"><img src="images/logo-mark.svg" alt="" width="44" height="38"><span>Khayyam Enterprises</span></a>
-  <nav aria-label="Main">
+  <button class="menu" type="button" aria-expanded="false" aria-controls="nav" hidden>Menu</button>
+  <nav id="nav" aria-label="Main">
     <a href="index.html" aria-current="page">Home</a>
     <a href="about.html">About</a>
-    <a href="businesses.html">Businesses</a>
-    <a href="contact.html">Contact</a>
+    <div class="drop">
+      <a href="businesses.html">Businesses</a><button type="button" aria-expanded="false" aria-controls="drop-list" aria-label="Show the four businesses"><svg viewBox="0 0 12 8" width="12" height="8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+      <div class="drop-list" id="drop-list">
+        <ul>
+          <li><a href="construction.html"><img src="images/logos/construction.svg" alt="" width="236" height="180"><span><b>Khayyam Construction &amp; Real Estate</b><small>Property and buildings</small></span></a></li>
+          <li><a href="trader.html"><img src="images/logos/trader.svg" alt="" width="236" height="180"><span><b>Khayyam Trader</b><small>Maida for bakeries</small></span></a></li>
+          <li><a href="bakery.html"><img src="images/logos/bakery.svg" alt="" width="236" height="180"><span><b>Khayyam Bakery</b><small>Our family bakeries</small></span></a></li>
+          <li><a href="consultancy.html"><img src="images/logos/consultancy.svg" alt="" width="236" height="180"><span><b>Khayyam Consultancy</b><small>Data and research</small></span></a></li>
+        </ul>
+      </div>
+    </div>
+    <a class="contact" href="contact.html">Contact</a>
   </nav>
+  </div>
 </header>
 <main id="main">
 <section class="hub" data-stage="logo">
@@ -42,7 +55,7 @@
     <a href="construction.html" data-hub="construction" data-to="city" data-line="We buy and sell plots in DHA Karachi and build commercial buildings."><img src="images/logos/construction.svg" alt="Khayyam Construction &amp; Real Estate" width="236" height="180"><span>Property and buildings</span></a>
     <a href="trader.html" data-hub="trader" data-to="flour" data-line="We supply maida to bakeries across Karachi."><img src="images/logos/trader.svg" alt="Khayyam Trader" width="236" height="180"><span>Maida for bakeries</span></a>
     <a href="bakery.html" data-hub="bakery" data-to="cake" data-line="Our own bakeries, under the Khayyam name, in Karachi."><img src="images/logos/bakery.svg" alt="Khayyam Bakery" width="236" height="180"><span>Our family bakeries</span></a>
-    <a href="consultancy.html" data-hub="consultancy" data-to="model" data-line="Statistical analysis and research support for companies and researchers."><img src="images/logos/consultancy.svg" alt="Khayyam Consultancy" width="236" height="180"><span>Research and statistics</span></a>
+    <a href="consultancy.html" data-hub="consultancy" data-to="model" data-line="Data analysis, surveys, research, automation and dashboards for companies and researchers."><img src="images/logos/consultancy.svg" alt="Khayyam Consultancy" width="236" height="180"><span>Data and research</span></a>
   </div>
 </section>
 <section class="part" data-stage="city" id="construction">
@@ -65,11 +78,12 @@
     <p>Our own bakeries, under the Khayyam name, in Karachi.</p>
     <a class="go" href="bakery.html">See the bakery business</a>
   </div>
+  <img class="treat" data-treat="cake" src="images/bakery/cake.webp" width="1080" height="1080" alt="Illustration: a layer cake with chocolate, cream and strawberries, one slice cut out">
 </section>
 <section class="part" data-stage="model" id="consultancy">
   <div class="words">
     <h2 data-stretch>Khayyam <br>Consultancy</h2>
-    <p>Statistical analysis and research support for companies and researchers.</p>
+    <p>Data analysis, surveys, research, automation and dashboards for companies and researchers.</p>
     <a class="go" href="consultancy.html">See the research consultancy</a>
   </div>
 </section>
@@ -77,7 +91,7 @@
   <div class="words">
     <h2 data-stretch>All under <br>one name</h2>
     <p>Khayyam Enterprises is a group of family businesses based in Karachi. All of them carry the Khayyam name.</p>
-    <a class="go" href="contact.html" data-trail-end>Contact us</a>
+    <a class="go" href="contact.html">Contact us</a>
     <a class="also" href="about.html">About the family business</a>
   </div>
 </section>
@@ -89,6 +103,6 @@
 <script src="js/logo-grid.js"></script>
 <script src="js/blocks.js"></script>
 <script src="js/site.js"></script>
-<script src="js/trail.js"></script>
+<script src="js/menu.js"></script>
 </body>
 </html>

@@ -48,5 +48,5 @@
   function set(l, x1, y1, x2, y2) { l.setAttribute("x1", px(x1)); l.setAttribute("y1", py(y1)); l.setAttribute("x2", px(x2)); l.setAttribute("y2", py(y2)); }
   function reset() { pts = start.map(function (p) { return p.slice(); }); draw(); }
   box.querySelector("button").addEventListener("click", reset);
-  reset(); box.hidden = false;
+  reset();
 })();

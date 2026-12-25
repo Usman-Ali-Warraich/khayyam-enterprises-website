@@ -22,13 +22,26 @@
 <a class="skip" href="#main">Skip to content</a>
 <canvas id="blocks" aria-hidden="true"></canvas>
 <header>
+  <div class="top">
   <a class="brand" href="index.html" aria-label="Khayyam Enterprises, home"><img src="images/logo-mark.svg" alt="" width="44" height="38"><span>Khayyam Enterprises</span></a>
-  <nav aria-label="Main">
+  <button class="menu" type="button" aria-expanded="false" aria-controls="nav" hidden>Menu</button>
+  <nav id="nav" aria-label="Main">
     <a href="index.html">Home</a>
     <a href="about.html">About</a>
-    <a href="businesses.html" aria-current="page">Businesses</a>
-    <a href="contact.html">Contact</a>
+    <div class="drop">
+      <a href="businesses.html" aria-current="page">Businesses</a><button type="button" aria-expanded="false" aria-controls="drop-list" aria-label="Show the four businesses"><svg viewBox="0 0 12 8" width="12" height="8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+      <div class="drop-list" id="drop-list">
+        <ul>
+          <li><a href="construction.html"><img src="images/logos/construction.svg" alt="" width="236" height="180"><span><b>Khayyam Construction &amp; Real Estate</b><small>Property and buildings</small></span></a></li>
+          <li><a href="trader.html"><img src="images/logos/trader.svg" alt="" width="236" height="180"><span><b>Khayyam Trader</b><small>Maida for bakeries</small></span></a></li>
+          <li><a href="bakery.html"><img src="images/logos/bakery.svg" alt="" width="236" height="180"><span><b>Khayyam Bakery</b><small>Our family bakeries</small></span></a></li>
+          <li><a href="consultancy.html"><img src="images/logos/consultancy.svg" alt="" width="236" height="180"><span><b>Khayyam Consultancy</b><small>Data and research</small></span></a></li>
+        </ul>
+      </div>
+    </div>
+    <a class="contact" href="contact.html">Contact</a>
   </nav>
+  </div>
 </header>
 <main id="main">
 <div class="picker" data-picker>
@@ -54,10 +67,11 @@
       <h2>Khayyam Bakery</h2>
       <p>A chain of bakeries under the Khayyam name in Karachi.</p>
       <a class="go" href="bakery.html">See the bakery business</a>
+  <img class="treat" data-treat="cake" src="images/bakery/cake.webp" width="1080" height="1080" alt="Illustration: a layer cake with chocolate, cream and strawberries, one slice cut out">
     </section>
     <section class="panel" role="tabpanel" id="consultancy-panel" aria-labelledby="tab-consultancy" data-id="consultancy" data-stage="model">
       <h2>Khayyam Consultancy</h2>
-      <p>We do statistical analysis and research work for companies and researchers, including training staff in research methods. We also help PhD and MPhil researchers analyse their data in SPSS, SmartPLS, AMOS, EViews and R.</p>
+      <p>Data analysis, surveys, research, automation and dashboards for companies, and staff training in research methods. We also help PhD and MPhil researchers analyse their data in SPSS, SmartPLS, AMOS, EViews and R.</p>
       <a class="go" href="consultancy.html">See the research consultancy</a>
     </section>
   </div>
@@ -70,5 +84,6 @@
 <script src="js/logo-grid.js"></script>
 <script src="js/blocks.js"></script>
 <script src="js/site.js"></script>
+<script src="js/menu.js"></script>
 </body>
 </html>

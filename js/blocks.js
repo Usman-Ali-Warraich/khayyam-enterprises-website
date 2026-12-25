@@ -192,86 +192,13 @@
       return s;
     },
 
+    // The bakery is a picture (images/bakery/): the blocks shrink away where it stands. See "treats" in site.js.
     cake: function () {
-      // three tiers on a stand, with one slice cut out and served
-      var s = new Shape(), r = rng(13), k, a, u = 0.62 * D;
-      var tiers = [[8.2, 0, 5.4], [5.7, 5.4, 9.9], [3.4, 9.9, 13.6]];
-      function wedge(x, z) { var an = Math.atan2(z, x); return an > 0.55 && an < 1.35; } // the missing slice faces the viewer
-      function solid(x, y, z) {
-        if (y < 0) return true;
-        var d = Math.hypot(x, z);
-        for (var i = 0; i < 3; i++) if (y >= tiers[i][1] && y < tiers[i][2]) return d <= tiers[i][0] && !(i === 0 && d > 0.6 && wedge(x, z) );
-        return false;
-      }
-      function layers(y) { return y < 0.7 ? CHOC : y % 1.86 > 1.24 ? IVORY : SPONGE; }
-      function paint(x, y, z) {
-        var d = Math.hypot(x, z), i = y < 5.4 ? 0 : y < 9.9 ? 1 : 2, T = tiers[i], an = Math.atan2(z, x);
-        var drip = T[2] - y < 0.7 + 1.5 * Math.pow(0.5 + 0.5 * Math.sin(an * (i ? 7 : 11) + i * 2), 2), t = 0.96 + r() * 0.05;
-        var c = i === 0 && d < T[0] - 0.7 && y < T[2] - 0.7 ? layers(y) : drip ? CHOC : i === 1 ? PINK : IVORY;
-        return [c[0] * t, c[1] * t, c[2] * t];
-      }
-      carve(s, [-8.68, 8.68, 14, -8.68, 8.68], u, solid, paint, [-1.5, 2.6, -1.5]);
-      // berries round each edge, candles on top
-      [[7.2, 5.4, 16], [4.8, 9.9, 11]].forEach(function (R) {
-        for (k = 0; k < R[2]; k++) {
-          a = k / R[2] * 6.2832;
-          if (R[1] < 6 && a > 0.45 && a < 1.45) continue;
-          s.add(-1.5 + Math.cos(a) * R[0], R[1] + 3.1, -1.5 + Math.sin(a) * R[0], 0.95, 0.95, 0.95, BERRY);
-          s.add(-1.5 + Math.cos(a) * R[0], R[1] + 3.75, -1.5 + Math.sin(a) * R[0], 0.4, 0.35, 0.4, LEAF);
-        }
-      });
-      for (k = 0; k < 5; k++) {
-        a = k / 5 * 6.2832 + 0.3;
-        var cx = -1.5 + Math.cos(a) * 2, cz = -1.5 + Math.sin(a) * 2;
-        for (var h = 0; h < 5; h++) s.add(cx, 16.5 + h * 0.5, cz, 0.42, 0.5, 0.42, h % 2 ? IVORY : BLUE);
-        s.add(cx, 19.3, cz, 0.5, 0.8, 0.5, GOLD); s.add(cx, 19.8, cz, 0.24, 0.5, 0.24, IVORY);
-      }
-      // the stand
-      carve(s, [-9.3, 9.3, 0.7, -9.3, 9.3], 0.93, function (x, y, z) { return y < 0.7 && Math.hypot(x, z) < 9.5; }, function () { return WHITE; }, [-1.5, 1.7, -1.5]);
-      for (k = 0; k < 6; k++) s.add(-1.5, 0.2 + k * 0.32, -1.5, 5.5 - k * 0.55, 0.36, 5.5 - k * 0.55, PALE);
-      // the slice on its plate
-      carve(s, [-3.6, 3.6, 0.4, -3.6, 3.6], 0.72, function (x, y, z) { return y < 0.4 && Math.hypot(x, z) < 3.8; }, function () { return WHITE; }, [9.4, 0, 9]);
-      carve(s, [-3.1, 3.1, 4.6, -1.86, 1.86], u, function (x, y, z) { return y < 4.4 && x > -3 && x < 3 && Math.abs(z) < (x + 3.2) * 0.31; },
-        function (x, y) { return y > 3.6 || x > 2.2 ? (y > 3.6 ? CHOC : IVORY) : layers(y); }, [9.4, 0.7, 9]);
-      s.add(10.6, 5.7, 9, 1, 1, 1, BERRY);
+      var s = new Shape(), r = rng(9), a, d;
+      for (var i = 0; i < 900; i++) { a = r() * 6.2832; d = Math.sqrt(r()) * 9; s.add(Math.cos(a) * d, 1 + r() * 9, Math.sin(a) * d, 0, 0, 0, CREAM); }
       return s;
     },
-
-    pastry: function () {
-      // a tray of pastries: doughnuts, cupcakes, croissants and cake slices
-      var s = new Shape(), r = rng(5), u = 0.46 * D, i;
-      function tint(c) { var t = 0.94 + r() * 0.09; return [c[0] * t, c[1] * t, c[2] * t]; }
-      for (i = 0; i < 9; i++) for (var j = 0; j < 7; j++) s.add((i - 4) * 3.1, 0.15, (j - 3) * 3.1, 3.0, 0.3, 3.0, (i + j) % 2 ? WHITE : PALE);
-      function doughnut(x, z, icing) {
-        carve(s, [-2.76, 2.76, 2, -2.76, 2.76], u, function (a, y, b) { return Math.pow(Math.hypot(a, b) - 1.85, 2) + Math.pow(y - 0.85, 2) < 0.85; },
-          function (a, y) { return y > 1 ? (r() < 0.13 ? (r() < 0.5 ? GOLD : SKY) : tint(icing)) : tint(CRUST); }, [x, 0.3, z]);
-      }
-      function cupcake(x, z, cream) {
-        carve(s, [-1.84, 1.84, 4.6, -1.84, 1.84], u, function (a, y, b) {
-          var d = Math.hypot(a, b); return y < 1.9 ? d < 1.25 + y * 0.25 : d < 1.95 * Math.sqrt(Math.max(0, 1 - (y - 1.9) / 2.7)) + (Math.floor(y / 0.92) % 2 ? 0.12 : -0.12);
-        }, function (a, y, b) { return y < 1.9 ? (Math.floor((Math.atan2(b, a) + 4) * 3.2) % 2 ? CRUST : CHOC) : tint(cream); }, [x, 0.3, z]);
-        s.add(x, 5, z, 0.9, 0.9, 0.9, BERRY);
-      }
-      function croissant(x, z, turn) {
-        var co = Math.cos(turn), si = Math.sin(turn);
-        for (var k = -10; k <= 10; k++) {
-          var a = k / 10 * 1.45, w = 2.3 * Math.cos(a * 0.92) + 0.45, px = Math.sin(a) * 3, pz = Math.cos(a) * 2.6 - 1.6, c = tint(k % 3 ? CRUST : GOLD);
-          for (var m = 0; m < 3; m++) { // rounded section
-            var ww = w * [1, 0.82, 0.5][m], hh = w * 0.26;
-            s.add(x + px * co + pz * si, 0.3 + hh * (m + 0.5), z - px * si + pz * co, 0.62, hh, ww, m === 2 ? mix3(c, GOLD, 0.35) : c);
-          }
-        }
-      }
-      function slice(x, z, top) {
-        carve(s, [-2.76, 2.76, 3.4, -1.84, 1.84], u, function (a, y, b) { return y < 3.3 && a > -2.6 && a < 2.6 && Math.abs(b) < (a + 2.9) * 0.33; },
-          function (a, y) { return y > 2.7 ? tint(top) : a > 1.9 ? IVORY : y % 1.4 > 0.92 ? IVORY : tint(SPONGE); }, [x, 0.3, z]);
-        s.add(x + 1.2, 4, z, 0.85, 0.85, 0.85, BERRY);
-      }
-      doughnut(-10, -6, PINK); slice(-3.3, -6.3, CHOC); cupcake(3.4, -6, IVORY); croissant(10, -6, 0.2);
-      cupcake(-10, 0.2, PINK); croissant(-3.6, 0.2, -0.3); doughnut(3.6, 0.2, CHOC); slice(10, 0, PINK);
-      croissant(-10, 6.2, 0.35); doughnut(-3.4, 6.3, IVORY); slice(3.6, 6.2, CHOC); cupcake(10, 6.2, IVORY);
-      return s;
-    },
+    pastry: function () { return SHAPES.cake(); },
 
     model: function () {
       // a path model, built in the order a researcher draws it: factors, their measures, then the arrows

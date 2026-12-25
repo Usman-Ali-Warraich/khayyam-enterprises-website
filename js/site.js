@@ -11,9 +11,8 @@
   var still = calm.matches, dirty = true, time = 0, last = 0, slow = 0, shown = 0;
   var ptr = [0, 0], aim = [0, 0], push = 0, pushAim = 0;
   var sections = [].slice.call(document.querySelectorAll("[data-stage]"));
-  var white = [].slice.call(document.querySelectorAll(".team, .shots, .demo"));
   var picker = document.querySelector("[data-picker]");
-  var header = document.querySelector("header"), pause = document.querySelector(".pause");
+  var pause = document.querySelector(".pause");
   var hub = document.querySelector(".hub"), spot = hub && hub.querySelector(".hub-stage");
   var names = ["land"], pos = 0, goal = 1, inkNow = "";
   sections.forEach(function (s) { names.push(s.dataset.stage); });
@@ -23,6 +22,40 @@
     var came = JSON.parse(sessionStorage.getItem("khayyam-blocks") || "null"); sessionStorage.removeItem("khayyam-blocks");
     if (came && came.stage === names[1]) { pos = 1; time = came.time; }
   } catch (e) {}
+
+  /* ----- bakery pictures: they stand where the blocks would, and the cake turns with the pointer ----- */
+  var treats = {}, layer = null;
+  [].slice.call(document.querySelectorAll("main .treat")).forEach(function (img) {
+    var k = img.dataset.treat; if (treats[k]) return;
+    if (!layer) { layer = document.createElement("div"); layer.className = "treats"; layer.setAttribute("aria-hidden", "true"); canvas.after(layer); }
+    var e = img.cloneNode(); e.alt = ""; e.removeAttribute("class"); layer.appendChild(e);
+    treats[k] = { el: e, w: -1 };
+  });
+  var TURNS = 33, turns = [], turner = null, facing = -1;
+  function loadTurns() { // desktop only, after the page is ready
+    if (!treats.cake || turner || !wide.matches || still || (navigator.connection && navigator.connection.saveData)) return;
+    turner = document.createElement("canvas"); turner.width = turner.height = 760;
+    var left = TURNS;
+    for (var i = 0; i < TURNS; i++) { turns[i] = new Image(); turns[i].src = "images/bakery/turn/" + i + ".webp"; turns[i].decode().then(function () {
+      if (--left) return;
+      turner.dataset.treat = "cake"; treats.cake.el.replaceWith(turner); treats.cake.el = turner; treats.cake.w = -1;
+    }, function () {}); }
+  }
+  addEventListener("load", function () { setTimeout(loadTurns, 600); });
+  function serve(a, b, t) {
+    for (var k in treats) {
+      var T = treats[k], w = (a === k ? 1 - t : 0) + (b === k ? t : 0), v = Math.max(0, Math.min(1, (w - 0.42) / 0.45)); v = v * v * (3 - 2 * v);
+      var x = still ? 0 : ptr[0] * -8, y = (1 - v) * 90 * (b === k ? 1 : -0.6) + (still ? 0 : ptr[1] * 6);
+      if (v === 0 && T.w === 0) continue;
+      T.w = v; T.el.style.opacity = v; T.el.style.transform = "translate(-50%, -50%) translate(" + x.toFixed(1) + "px, " + y.toFixed(1) + "px) scale(" + (0.86 + 0.14 * v).toFixed(4) + ")";
+      if (T.el === turner) {
+        // the pointer turns the cake; when the picture first appears it turns into place
+        var f = Math.round(still ? 16 : Math.max(0, Math.min(TURNS - 1, 16 + ptr[0] * 15 + (1 - v) * 12)));
+        if (f === facing) continue; facing = f;
+        var c = turner.getContext("2d"); c.globalCompositeOperation = "copy"; c.drawImage(turns[f], 0, 0);
+      }
+    }
+  }
 
   /* ----- scrolling pages: position runs 1, 2, 3 ... one step per section ----- */
   function scrollGoal() {
@@ -107,8 +140,6 @@
   }
 
   function ink(stage) {
-    // parts on white: the menu goes dark while they pass under it
-    white.forEach(function (e) { var r = e.getBoundingClientRect(); if (r.top < 40 && r.bottom > 40) stage = "white"; });
     if (stage !== inkNow) { inkNow = stage; root.dataset.on = stage; }
   }
 
@@ -173,6 +204,7 @@
     var sx = B.shift, sz = B.zoom;
     if (c) { B.shift = [sx[0] + (hubShift[0] - sx[0]) * c, sx[1] + (hubShift[1] - sx[1]) * c]; B.zoom = sz + (hubZoom - sz) * c; }
     B.draw(a, b, t, { time: time, ptr: still ? [0, 0] : ptr, push: still ? 0 : push, still: still });
+    if (layer) serve(a, b, Math.max(0, Math.min(1, t)));
     B.shift = sx; B.zoom = sz; dirty = false;
     // drop the resolution on slower devices
     if (++shown > 40 && !still) { slow = raw > 30 ? slow + 1 : Math.max(0, slow - 1); if (slow > 25) { slow = 0; B.lighter(); } }

@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Khayyam Consultancy | Khayyam Enterprises</title>
-<meta name="description" content="Khayyam Consultancy. Statistical analysis and research support for companies and researchers.">
+<meta name="description" content="Khayyam Consultancy. Data analysis, surveys, research, automation and dashboards for companies and researchers.">
 <meta name="theme-color" content="#0d3a2d">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Khayyam Enterprises">
 <meta property="og:title" content="Khayyam Consultancy">
-<meta property="og:description" content="Khayyam Consultancy. Statistical analysis and research support for companies and researchers.">
+<meta property="og:description" content="Khayyam Consultancy. Data analysis, surveys, research, automation and dashboards for companies and researchers.">
 <meta property="og:url" content="https://usman-ali-warraich.github.io/khayyam-enterprises-website/consultancy.html">
 <meta property="og:image" content="https://usman-ali-warraich.github.io/khayyam-enterprises-website/images/share.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -22,50 +22,166 @@
 <a class="skip" href="#main">Skip to content</a>
 <canvas id="blocks" aria-hidden="true"></canvas>
 <header>
+  <div class="top">
   <a class="brand" href="index.html" aria-label="Khayyam Enterprises, home"><img src="images/logo-mark.svg" alt="" width="44" height="38"><span>Khayyam Enterprises</span></a>
-  <nav aria-label="Main">
+  <button class="menu" type="button" aria-expanded="false" aria-controls="nav" hidden>Menu</button>
+  <nav id="nav" aria-label="Main">
     <a href="index.html">Home</a>
     <a href="about.html">About</a>
-    <a href="businesses.html" aria-current="true">Businesses</a>
-    <a href="contact.html">Contact</a>
+    <div class="drop">
+      <a href="businesses.html" aria-current="true">Businesses</a><button type="button" aria-expanded="false" aria-controls="drop-list" aria-label="Show the four businesses"><svg viewBox="0 0 12 8" width="12" height="8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+      <div class="drop-list" id="drop-list">
+        <ul>
+          <li><a href="construction.html"><img src="images/logos/construction.svg" alt="" width="236" height="180"><span><b>Khayyam Construction &amp; Real Estate</b><small>Property and buildings</small></span></a></li>
+          <li><a href="trader.html"><img src="images/logos/trader.svg" alt="" width="236" height="180"><span><b>Khayyam Trader</b><small>Maida for bakeries</small></span></a></li>
+          <li><a href="bakery.html"><img src="images/logos/bakery.svg" alt="" width="236" height="180"><span><b>Khayyam Bakery</b><small>Our family bakeries</small></span></a></li>
+          <li><a href="consultancy.html" aria-current="page"><img src="images/logos/consultancy.svg" alt="" width="236" height="180"><span><b>Khayyam Consultancy</b><small>Data and research</small></span></a></li>
+        </ul>
+      </div>
+    </div>
+    <a class="contact" href="contact.html">Contact</a>
   </nav>
+  </div>
+  <div class="bar">
+  <nav class="cos" aria-label="Businesses">
+    <a href="construction.html" data-co="construction">Construction &amp; Real Estate</a>
+    <a href="trader.html" data-co="trader">Trader</a>
+    <a href="bakery.html" data-co="bakery">Bakery</a>
+    <a href="consultancy.html" data-co="consultancy" aria-current="page">Consultancy</a>
+  </nav>
+  <nav class="secs" aria-label="On this page">
+    <a href="#overview">Overview</a>
+    <a href="#services">Services</a>
+    <a href="#how">How we work</a>
+    <a href="#researchers">Researchers</a>
+    <a href="#experience">Sectors</a>
+    <a href="#photos" hidden>Photos</a>
+    <a href="#team" hidden>Team</a>
+  </nav>
+  </div>
 </header>
 <main id="main">
-<section class="part" data-stage="model">
+<section class="part" data-stage="model" id="overview">
   <div class="words">
     <h1 data-stretch>Khayyam <br>Consultancy</h1>
-    <p>We do statistical analysis and research work for companies and researchers.</p>
+    <p>Data analysis, surveys, research, automation and dashboards for companies and researchers.</p>
     <div class="acts"><a class="go" href="https://wa.me/923450071313?text=Assalam%20o%20Alaikum%2C%20I%20would%20like%20to%20ask%20about%20Khayyam%20Consultancy." target="_blank" rel="noopener">Ask on WhatsApp</a><a class="go" href="contact.html">Contact us</a></div>
   </div>
 </section>
-<section class="part" data-stage="fit">
+<section class="services" id="services" aria-labelledby="services-title">
+  <h2 id="services-title">What we do for companies</h2>
+  <div class="svc-tabs" role="tablist" aria-label="Services" hidden>
+    <button role="tab" id="tab-analysis" aria-controls="analysis" type="button">Data analysis</button>
+    <button role="tab" id="tab-surveys" aria-controls="surveys" type="button">Surveys</button>
+    <button role="tab" id="tab-research" aria-controls="research" type="button">Research</button>
+    <button role="tab" id="tab-automation" aria-controls="automation" type="button">Automation</button>
+    <button role="tab" id="tab-dashboards" aria-controls="dashboards" type="button">Dashboards</button>
+  </div>
+  <div class="svc-box">
+      <section class="svc" id="analysis" role="tabpanel" aria-labelledby="tab-analysis">
+        <div class="svc-words">
+          <h3>Find out what your numbers say</h3>
+          <p>We clean your data, run the right tests and explain the result in words you can act on.</p>
+          <ul><li>Descriptive reports and statistical tests</li><li>Regression and forecasting</li><li>Structural equation models</li></ul>
+          <p class="tools"><b>Tools:</b> SPSS, Stata, SmartPLS, AMOS, EViews, R and Python</p>
+          <a class="go" href="https://wa.me/923450071313?text=Assalam%20o%20Alaikum%2C%20I%20would%20like%20to%20ask%20Khayyam%20Consultancy%20about%20data%20analysis." target="_blank" rel="noopener">Ask about data analysis</a>
+        </div>
+        <figure>
+        <div class="demo" data-demo>
+          <svg viewBox="0 0 640 404" role="group" aria-label="Scatter plot of test score against hours of training, with a fitted line. Use the arrow keys to move a point."></svg>
+          <p class="eq"><b data-eq></b> <b data-r2></b></p>
+          <p data-says></p>
+          <button type="button">Reset the points</button>
+        </div>
+          <figcaption>Drag a point: the line is fitted again. Sample data.</figcaption>
+        </figure>
+      </section>
+      <section class="svc" id="surveys" role="tabpanel" aria-labelledby="tab-surveys">
+        <div class="svc-words">
+          <h3>Ask the right people the right questions</h3>
+          <p>We plan the survey, write the questionnaire and turn the answers into findings.</p>
+          <ul><li>Questionnaire design and reliability tests</li><li>Sampling plan</li><li>Analysis of the answers</li></ul>
+          <p class="tools"><b>Tools:</b> SPSS, R and Excel</p>
+          <a class="go" href="https://wa.me/923450071313?text=Assalam%20o%20Alaikum%2C%20I%20would%20like%20to%20ask%20Khayyam%20Consultancy%20about%20a%20survey." target="_blank" rel="noopener">Ask about a survey</a>
+        </div>
+        <figure>
+        <svg viewBox="0 0 640 356" role="img" aria-label="Sample survey result: four questions, most answers agree"><text x="20" y="58" text-anchor="start">The staff were helpful</text><rect x="20" y="70" width="22" height="34" fill="#c9572b"/><rect x="44" y="70" width="46" height="34" fill="#eaa985"/><rect x="92" y="70" width="82" height="34" fill="#dfe6eb"/><text x="133.0" y="93" text-anchor="middle">14%</text><rect x="176" y="70" width="238" height="34" fill="#8fc7b0"/><text x="295.0" y="93" text-anchor="middle">40%</text><rect x="416" y="70" width="202" height="34" fill="#1f7a5c"/><text x="517.0" y="93" text-anchor="middle" class="in">34%</text><text x="20" y="140" text-anchor="start">I found what I needed</text><rect x="20" y="152" width="34" height="34" fill="#c9572b"/><rect x="56" y="152" width="70" height="34" fill="#eaa985"/><text x="91.0" y="175" text-anchor="middle">12%</text><rect x="128" y="152" width="106" height="34" fill="#dfe6eb"/><text x="181.0" y="175" text-anchor="middle">18%</text><rect x="236" y="152" width="226" height="34" fill="#8fc7b0"/><text x="349.0" y="175" text-anchor="middle">38%</text><rect x="464" y="152" width="154" height="34" fill="#1f7a5c"/><text x="541.0" y="175" text-anchor="middle" class="in">26%</text><text x="20" y="222" text-anchor="start">Prices were clear</text><rect x="20" y="234" width="58" height="34" fill="#c9572b"/><text x="49.0" y="257" text-anchor="middle" class="in">10%</text><rect x="80" y="234" width="100" height="34" fill="#eaa985"/><text x="130.0" y="257" text-anchor="middle">17%</text><rect x="182" y="234" width="130" height="34" fill="#dfe6eb"/><text x="247.0" y="257" text-anchor="middle">22%</text><rect x="314" y="234" width="184" height="34" fill="#8fc7b0"/><text x="406.0" y="257" text-anchor="middle">31%</text><rect x="500" y="234" width="118" height="34" fill="#1f7a5c"/><text x="559.0" y="257" text-anchor="middle" class="in">20%</text><text x="20" y="304" text-anchor="start">I would come again</text><rect x="20" y="316" width="16" height="34" fill="#c9572b"/><rect x="38" y="316" width="40" height="34" fill="#eaa985"/><rect x="80" y="316" width="94" height="34" fill="#dfe6eb"/><text x="127.0" y="339" text-anchor="middle">16%</text><rect x="176" y="316" width="214" height="34" fill="#8fc7b0"/><text x="283.0" y="339" text-anchor="middle">36%</text><rect x="392" y="316" width="226" height="34" fill="#1f7a5c"/><text x="505.0" y="339" text-anchor="middle" class="in">38%</text></svg><ul class="key"><li><i style="background:#c9572b"></i>Strongly disagree</li><li><i style="background:#eaa985"></i>Disagree</li><li><i style="background:#dfe6eb"></i>Not sure</li><li><i style="background:#8fc7b0"></i>Agree</li><li><i style="background:#1f7a5c"></i>Strongly agree</li></ul>
+          <figcaption>Sample data.</figcaption>
+        </figure>
+      </section>
+      <section class="svc" id="research" role="tabpanel" aria-labelledby="tab-research">
+        <div class="svc-words">
+          <h3>Research you can base a decision on</h3>
+          <p>We take a question from the first plan to the final report, for companies and for universities.</p>
+          <ul><li>Market and customer research</li><li>Pharmaceutical and healthcare research</li><li>Interviews and other qualitative work</li></ul>
+          <p class="tools"><b>Tools:</b> SmartPLS, AMOS, NVivo and SPSS</p>
+          <a class="go" href="https://wa.me/923450071313?text=Assalam%20o%20Alaikum%2C%20I%20would%20like%20to%20ask%20Khayyam%20Consultancy%20about%20a%20research%20project." target="_blank" rel="noopener">Ask about a research project</a>
+        </div>
+        <figure>
+        <svg viewBox="0 0 640 390" role="img" aria-label="Sample research model: service quality and price fairness lead to customer loyalty"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0f2a45"/></marker></defs><line x1="208" y1="80" x2="142" y2="50" stroke="#0f2a45" stroke-width="2" marker-end="url(#ah)"/><rect x="20" y="32" width="118" height="38" fill="#fff" stroke="#0f2a45" stroke-width="2"/><text x="79" y="57" text-anchor="middle" class="sm">Speed</text><line x1="208" y1="95" x2="142" y2="98" stroke="#0f2a45" stroke-width="2" marker-end="url(#ah)"/><rect x="20" y="80" width="118" height="38" fill="#fff" stroke="#0f2a45" stroke-width="2"/><text x="79" y="105" text-anchor="middle" class="sm">Accuracy</text><line x1="208" y1="112" x2="142" y2="146" stroke="#0f2a45" stroke-width="2" marker-end="url(#ah)"/><rect x="20" y="128" width="118" height="38" fill="#fff" stroke="#0f2a45" stroke-width="2"/><text x="79" y="153" text-anchor="middle" class="sm">Courtesy</text><line x1="208" y1="300" x2="142" y2="284" stroke="#0f2a45" stroke-width="2" marker-end="url(#ah)"/><rect x="20" y="266" width="118" height="38" fill="#fff" stroke="#0f2a45" stroke-width="2"/><text x="79" y="291" text-anchor="middle" class="sm">Fairness</text><line x1="208" y1="314" x2="142" y2="340" stroke="#0f2a45" stroke-width="2" marker-end="url(#ah)"/><rect x="20" y="322" width="118" height="38" fill="#fff" stroke="#0f2a45" stroke-width="2"/><text x="79" y="347" text-anchor="middle" class="sm">Clarity</text><line x1="566" y1="152" x2="566" y2="88" stroke="#0f2a45" stroke-width="2" marker-end="url(#ah)"/><rect x="496" y="50" width="140" height="38" fill="#fff" stroke="#0f2a45" stroke-width="2"/><text x="566" y="74" text-anchor="middle" class="sm">Returns</text><line x1="566" y1="248" x2="566" y2="312" stroke="#0f2a45" stroke-width="2" marker-end="url(#ah)"/><rect x="496" y="314" width="140" height="38" fill="#fff" stroke="#0f2a45" stroke-width="2"/><text x="566" y="338" text-anchor="middle" class="sm">Referrals</text><line x1="330" y1="125" x2="418" y2="176" stroke="#0f2a45" stroke-width="5" marker-end="url(#ah)"/><line x1="330" y1="280" x2="418" y2="224" stroke="#0f2a45" stroke-width="3" marker-end="url(#ah)"/><ellipse cx="284" cy="95" rx="82" ry="50" fill="#1f7a5c"/><text x="284" y="92" text-anchor="middle" class="in">Service</text><text x="284" y="114" text-anchor="middle" class="in">quality</text><ellipse cx="284" cy="310" rx="82" ry="50" fill="#1f7a5c"/><text x="284" y="307" text-anchor="middle" class="in">Price</text><text x="284" y="329" text-anchor="middle" class="in">fairness</text><ellipse cx="500" cy="200" rx="82" ry="50" fill="#d4722a"/><text x="500" y="197" text-anchor="middle" class="in">Customer</text><text x="500" y="219" text-anchor="middle" class="in">loyalty</text><text x="392" y="130" text-anchor="middle" class="num">0.52</text><text x="392" y="288" text-anchor="middle" class="num">0.31</text></svg>
+          <figcaption>Sample model and numbers.</figcaption>
+        </figure>
+      </section>
+      <section class="svc" id="automation" role="tabpanel" aria-labelledby="tab-automation">
+        <div class="svc-words">
+          <h3>Stop making the same report by hand</h3>
+          <p>We connect your files so routine reports are collected, checked and calculated by themselves. A person still reviews the result.</p>
+          <ul><li>Weekly and monthly reports</li><li>Spreadsheets that fill themselves</li><li>AI tools in daily office work</li></ul>
+          <p class="tools"><b>Tools:</b> Python, SQL, Excel VBA and Google Apps Script</p>
+          <a class="go" href="https://wa.me/923450071313?text=Assalam%20o%20Alaikum%2C%20I%20would%20like%20to%20ask%20Khayyam%20Consultancy%20about%20automation." target="_blank" rel="noopener">Ask about automation</a>
+        </div>
+        <figure>
+        <svg viewBox="0 0 640 392" role="img" aria-label="Three files go into a weekly script that collects, checks and calculates, and a finished report comes out"><path d="M30 20h66l22 22v74h-88z" fill="#fff" stroke="#0f2a45" stroke-width="2.5"/><path d="M96 20v22h22" fill="none" stroke="#0f2a45" stroke-width="2.5"/><rect x="43" y="56" width="62" height="9" fill="#8fc7b0"/><rect x="43" y="73" width="46" height="9" fill="#dfe6eb"/><text x="74" y="104" text-anchor="middle" class="sm">Sales</text><path d="M30 148h66l22 22v74h-88z" fill="#fff" stroke="#0f2a45" stroke-width="2.5"/><path d="M96 148v22h22" fill="none" stroke="#0f2a45" stroke-width="2.5"/><rect x="43" y="184" width="62" height="9" fill="#8fc7b0"/><rect x="43" y="201" width="46" height="9" fill="#dfe6eb"/><text x="74" y="232" text-anchor="middle" class="sm">Stock</text><path d="M30 276h66l22 22v74h-88z" fill="#fff" stroke="#0f2a45" stroke-width="2.5"/><path d="M96 276v22h22" fill="none" stroke="#0f2a45" stroke-width="2.5"/><rect x="43" y="312" width="62" height="9" fill="#8fc7b0"/><rect x="43" y="329" width="46" height="9" fill="#dfe6eb"/><text x="74" y="360" text-anchor="middle" class="sm">Costs</text><path class="run" d="M132 68C190 68 190 196 236 196" fill="none" stroke="#1f7a5c" stroke-width="4"/><path class="run" d="M132 196C190 196 190 196 236 196" fill="none" stroke="#1f7a5c" stroke-width="4"/><path class="run" d="M132 324C190 324 190 196 236 196" fill="none" stroke="#1f7a5c" stroke-width="4"/><rect x="240" y="106" width="168" height="180" fill="#1f7a5c"/><text x="324" y="146" text-anchor="middle" class="in">Every Monday</text><path d="M264 174l7 7 13-14" fill="none" stroke="#fff" stroke-width="3.5"/><text x="296" y="181" text-anchor="start" class="in">Collect</text><path d="M264 206l7 7 13-14" fill="none" stroke="#fff" stroke-width="3.5"/><text x="296" y="213" text-anchor="start" class="in">Check</text><path d="M264 238l7 7 13-14" fill="none" stroke="#fff" stroke-width="3.5"/><text x="296" y="245" text-anchor="start" class="in">Calculate</text><path class="run" d="M412 196H476" fill="none" stroke="#1f7a5c" stroke-width="4"/><rect x="482" y="96" width="138" height="200" fill="#fff" stroke="#0f2a45" stroke-width="2.5"/><text x="551" y="126" text-anchor="middle">Report</text><rect x="502" y="194" width="19" height="38" fill="#8fc7b0"/><rect x="528" y="174" width="19" height="58" fill="#8fc7b0"/><rect x="554" y="182" width="19" height="50" fill="#1f7a5c"/><rect x="580" y="150" width="19" height="82" fill="#d4722a"/><path d="M502 233h98" stroke="#0f2a45" stroke-width="2"/><rect x="502" y="248" width="98" height="8" fill="#dfe6eb"/><rect x="502" y="264" width="66" height="8" fill="#dfe6eb"/></svg>
+          <figcaption>How a weekly report can run.</figcaption>
+        </figure>
+      </section>
+      <section class="svc" id="dashboards" role="tabpanel" aria-labelledby="tab-dashboards">
+        <div class="svc-words">
+          <h3>See the business on one screen</h3>
+          <p>We put the few numbers you need every day in one place, so nobody has to search through files.</p>
+          <ul><li>Sales, stock and operations</li><li>One view for each branch or team</li><li>Works from your existing spreadsheets</li></ul>
+          <p class="tools"><b>Tools:</b> Power BI, Tableau, Excel and Google Sheets</p>
+          <a class="go" href="https://wa.me/923450071313?text=Assalam%20o%20Alaikum%2C%20I%20would%20like%20to%20ask%20Khayyam%20Consultancy%20about%20a%20dashboard." target="_blank" rel="noopener">Ask about a dashboard</a>
+        </div>
+        <figure>
+        <div class="dash" data-dash>
+          <div class="dash-pick" role="group" aria-label="Branch"><button type="button" aria-pressed="true">All branches</button><button type="button" aria-pressed="false">Branch A</button><button type="button" aria-pressed="false">Branch B</button></div>
+          <div class="dash-top"><p><b data-n="0"></b>Orders</p><p><b data-n="1"></b>Average order, Rs</p><p><b data-n="2"></b>On time</p></div>
+          <svg viewBox="0 0 640 230" role="img" aria-label="Sample bar chart of orders for each day of the week"></svg>
+        </div>
+          <figcaption>Choose a branch. Sample data.</figcaption>
+        </figure>
+      </section>
+  </div>
+</section>
+<section class="how" id="how" aria-labelledby="how-title">
+  <h2 id="how-title">From your question to a decision</h2>
+  <ol>
+    <li><svg viewBox="0 0 140 124" aria-hidden="true"><path d="M22 24h96v66H66L44 112V90H22z" fill="#fff" stroke="#0f2a45" stroke-width="3.5"/><path d="M57 48c0-17 26-17 26-1 0 10-13 10-13 20" fill="none" stroke="#d4722a" stroke-width="6"/><circle cx="70" cy="78" r="4" fill="#d4722a"/></svg><h3>Question</h3><p>We start with the decision you have to make.</p></li>
+    <li><svg viewBox="0 0 140 124" aria-hidden="true"><rect x="32" y="16" width="76" height="100" fill="#fff" stroke="#0f2a45" stroke-width="3.5"/><rect x="52" y="9" width="36" height="15" fill="#0f2a45"/><path d="M44 44l6 6 11-12" fill="none" stroke="#1f7a5c" stroke-width="5"/><path d="M72 45h24" fill="none" stroke="#0f2a45" stroke-width="3.5"/><path d="M44 68l6 6 11-12" fill="none" stroke="#1f7a5c" stroke-width="5"/><path d="M72 69h16" fill="none" stroke="#0f2a45" stroke-width="3.5"/><path d="M44 92l6 6 11-12" fill="none" stroke="#1f7a5c" stroke-width="5"/><path d="M72 93h24" fill="none" stroke="#0f2a45" stroke-width="3.5"/></svg><h3>Survey and data</h3><p>We collect answers or use the records you already have.</p></li>
+    <li><svg viewBox="0 0 140 124" aria-hidden="true"><path d="M22 14v100h100" fill="none" stroke="#0f2a45" stroke-width="3.5"/><circle cx="38" cy="94" r="6" fill="#1f7a5c"/><circle cx="50" cy="82" r="6" fill="#1f7a5c"/><circle cx="58" cy="90" r="6" fill="#1f7a5c"/><circle cx="70" cy="62" r="6" fill="#1f7a5c"/><circle cx="80" cy="70" r="6" fill="#1f7a5c"/><circle cx="92" cy="44" r="6" fill="#1f7a5c"/><circle cx="106" cy="42" r="6" fill="#1f7a5c"/><path d="M30 102L116 28" stroke="#d4722a" stroke-width="5"/></svg><h3>Analysis</h3><p>We test the data and check that the result holds.</p></li>
+    <li><svg viewBox="0 0 140 124" aria-hidden="true"><rect x="14" y="20" width="112" height="76" fill="#fff" stroke="#0f2a45" stroke-width="3.5"/><path d="M52 114h36M70 96v18" fill="none" stroke="#0f2a45" stroke-width="3.5"/><rect x="26" y="66" width="9" height="18" fill="#1f7a5c"/><rect x="39" y="56" width="9" height="28" fill="#1f7a5c"/><rect x="52" y="60" width="9" height="24" fill="#1f7a5c"/><rect x="65" y="42" width="9" height="42" fill="#d4722a"/><circle cx="101" cy="58" r="15" fill="#8fc7b0"/><path d="M101 58V43A15 15 0 0 1 114 66z" fill="#1f7a5c"/></svg><h3>Dashboard</h3><p>You see the result on one clear screen.</p></li>
+    <li><svg viewBox="0 0 140 124" aria-hidden="true"><path d="M70 118V16" fill="none" stroke="#0f2a45" stroke-width="3.5"/><path d="M70 22h38l12 12-12 12H70z" fill="#1f7a5c"/><path d="M70 56H34L22 68l12 12h36z" fill="#fff" stroke="#0f2a45" stroke-width="3.5"/><path d="M52 118h36" fill="none" stroke="#0f2a45" stroke-width="3.5"/></svg><h3>Decision</h3><p>You choose with the evidence in front of you.</p></li>
+  </ol>
+</section>
+<section class="part" data-stage="fit" id="researchers">
   <div class="words">
     <h2 data-stretch>For PhD and <br>MPhil research</h2>
     <p>We help researchers analyse their data in SPSS, SmartPLS, AMOS, EViews and R.</p>
   </div>
 </section>
-<section class="part" data-stage="data">
+<section class="part" data-stage="data" id="experience">
   <div class="words">
-    <h2 data-stretch>Training <br>for staff</h2>
-    <p>We train company staff in research methods.</p>
+    <h2 data-stretch>Sectors we <br>have served</h2>
+    <p>Research, statistics and training for organisations in three sectors:</p>
+    <ul class="sectors"><li>Pharmaceutical</li><li>Banking</li><li>Education</li></ul>
   </div>
 </section>
-<section class="gallery" data-gallery="consultancy" aria-label="Photos" hidden>
+<section class="gallery" data-gallery="consultancy" aria-label="Photos" id="photos" hidden>
   <div class="real"></div>
   <div class="shots" hidden></div>
 </section>
-<section class="demo" data-demo aria-labelledby="demo-title" hidden>
-  <div>
-    <h2 id="demo-title">Try a regression</h2>
-    <p>Drag a point. The line is fitted again each time, the way statistical software does it.</p>
-    <p class="eq"><b data-eq></b> <b data-r2></b></p>
-    <p data-says></p>
-    <button type="button">Reset the points</button>
-    <p class="note">Sample data made up for this page.</p>
-  </div>
-  <svg viewBox="0 0 640 404" role="group" aria-label="Scatter plot of test score against hours of training, with a fitted line. Use the arrow keys to move a point."></svg>
-</section>
-<section class="team" data-team="consultancy" aria-labelledby="team-title" hidden>
+<section class="team" id="team" data-team="consultancy" aria-labelledby="team-title" hidden>
   <h2 id="team-title">Our team</h2>
   <ul></ul>
 </section>
@@ -91,8 +207,10 @@
 <script src="photos/photos.js"></script>
 <script src="photos/gallery.js"></script>
 <script src="js/demo.js"></script>
+<script src="js/services.js"></script>
 <script src="js/logo-grid.js"></script>
 <script src="js/blocks.js"></script>
 <script src="js/site.js"></script>
+<script src="js/menu.js"></script>
 </body>
 </html>
