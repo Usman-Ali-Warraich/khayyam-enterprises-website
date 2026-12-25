@@ -42,7 +42,7 @@
     // these two run evenly over the whole page, however many sections it has
     trader: [[-1.2, 0.62, 50, 5.5], [-0.42, 0.54, 47, 6.0], [1.1, 0.34, 38, 6.8], [2.7, 0.16, 32, 7.0], [4.5, 0.24, 40, 7.5], [TURN, 0.10, 54, 0]],
     bakery: [[-1.6, 0.30, 66, 8], [-1.3, 0.30, 60, 8], [-1.0, 0.30, 50, 8], [-0.7, 0.30, 42, 8], [-0.35, 0.24, 50, 8], [0, 0.10, 54, 0]],
-    consultancy: [[1.0, 0.34, 49, 4.6], [0.55, 0.40, 47, 4.6], [0.42, 0.18, 46, 9.6], [0.30, 0.42, 51, 5.0], [0.12, 0.36, 41, 5.6], [0, 0.10, 44, 0]]
+    consultancy: [[1.0, 0.34, 49, 4.6], [0.55, 0.40, 47, 4.6], [0.42, 0.18, 46, 9.6], [0.30, 0.42, 51, 5.0], [0.06, 0.50, 44, 4.0], [0, 0.10, 44, 0]]
   };
   // the logo at the end is made smaller by the same amount as the camera comes closer
   Object.keys(PATHS).forEach(function (k) {
@@ -307,19 +307,21 @@
       if (small) c *= 2;
       for (j = 0; j < H; j += k) for (i = 0; i < W; i += k) if (L[j][i] === "#") s.add((i / k - W / k / 2 + 0.5) * c, 1 + (H / k - j / k - 0.5) * c + 2, -4, c * 0.98, c * 0.98, 1.5, mix3(WHITE, PALE, r()));
       for (i = -9; i <= 9; i++) for (j = -4; j <= 4; j++) if (i * i / 81 + j * j / 18 < 1.02) s.add(i * 0.72, 1.5, j * 0.72 - 4, 0.68, 3, 0.68, mix3(B, A, 0.25 + r() * 0.2));
+      var q = SPOTS.length > 4 ? 0.7 : 1, tall = q < 1 ? 0.58 : 1; // more places, smaller ones
       SPOTS.forEach(function (p) {
         for (i = -3; i <= 3; i++) for (j = -3; j <= 3; j++) {
           var far = Math.max(Math.abs(i), Math.abs(j)), h = far === 3 ? 0.4 : 0.7 + (3 - far) * (0.5 + r() * 1.1);
-          s.add(p[0] + i * 0.8, h / 2, p[2] + j * 0.8, 0.7, h, 0.7, far === 3 ? mix3(B, A, 0.3) : mix3(A, GOLD, clamp((h - 0.8) / 2.6)));
+          s.add(p[0] + i * 0.8 * q, h * tall / 2, p[2] + j * 0.8 * q, 0.7 * q, h * tall, 0.7 * q, far === 3 ? mix3(B, A, 0.3) : mix3(A, GOLD, clamp((h - 0.8) / 2.6)));
         }
       });
       for (i = -21; i <= 21; i++) for (j = -15; j <= 15; j++) if (i * i / 441 + j * j / 225 < 1) s.add(i * 0.95, 0.02, j * 0.95, 0.1, 0.05, 0.1, mix3(B, A, 0.5));
       return s;
     }
   };
-  // where the sectors stand: spread evenly in a half circle before the logo, however many there are
+  // where the sectors stand: spread evenly in a half circle before the logo; from five on, the circle reaches round its sides
   var SPOTS = [].slice.call(document.querySelectorAll(".sectors li")).map(function (li, i, all) {
-    var x = all.length > 1 ? 2 * i / (all.length - 1) - 1 : 0; return [x * 13.5, 0, Math.sqrt(1 - x * x) * 10 - 3, li.textContent];
+    var x = all.length > 1 ? 2 * i / (all.length - 1) - 1 : 0, a = x * 2;
+    return all.length > 4 ? [Math.sin(a) * 14.5, 0, Math.cos(a) * 14.5 - 5, li.textContent] : [x * 13.5, 0, Math.sqrt(1 - x * x) * 10 - 3, li.textContent];
   });
   Object.keys(PATHS).forEach(function (k) {
     SHAPES["logo-" + k + "-end"] = function () { var s = logo(k), f = STAGES["logo-" + k + "-end"].view[2] / 54; s.items.forEach(function (b) { for (var i = 0; i < 6; i++) b[i] *= f; }); return s; };
@@ -519,8 +521,9 @@
       if (hub && SPOTS.length && insight) {
         insight.links({ vp: M, shift: me.shift, k: hub, time: o.time, still: o.still, px: canvas.height, f: f, spots: SPOTS });
         me.spots = SPOTS.map(function (p) { // where each name goes on the screen, in pixels
-          var q = [0, 1, 3].map(function (n) { return M[n] * p[0] + M[8 + n] * (p[2] + 3.2) + M[12 + n]; });
-          return { name: p[3], k: hub, x: ((q[0] / q[2] + me.shift[0]) / 2 + 0.5) * W, y: (0.5 - (q[1] / q[2] + me.shift[1]) / 2) * H };
+          var many = SPOTS.length > 4, up = many && p[2] < -5; // the rear ones carry their name on top, clear of the place in front
+          var q = [0, 1, 3].map(function (n) { return M[n] * p[0] + M[4 + n] * (up ? 3 : 0) + M[8 + n] * (p[2] + (up ? 0 : many ? 2.2 : 3.2)) + M[12 + n]; });
+          return { name: p[3], up: up, k: hub, x: ((q[0] / q[2] + me.shift[0]) / 2 + 0.5) * W, y: (0.5 - (q[1] / q[2] + me.shift[1]) / 2) * H };
         });
       }
       var powder = flour ? near(a, b, t, "flour") : 0;

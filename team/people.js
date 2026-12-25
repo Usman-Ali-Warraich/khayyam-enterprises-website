@@ -25,7 +25,7 @@ window.KHAYYAM_TEAM = {
     {
       name: "Dr. Usman Ali Warraich", role: "Managing Director and Consultant", photo: "images/team/usman-ali-warraich.webp",
       degree: "PhD, Management Sciences. Postdoctoral research, Portugal.",
-      bio: "Dr. Warraich leads the consultancy, teaches research methods, biostatistics, econometrics and business analytics at universities, and applies the same methods to projects in the pharmaceutical, banking and education sectors.",
+      bio: "Dr. Warraich leads the consultancy, teaches research methods, biostatistics, econometrics and business analytics at universities, and applies the same methods to projects in the pharmaceutical, financial and education sectors.",
       facts: [["16+", "years of university teaching"], ["20+", "academic institutions"], ["35", "publications and contributions"], ["200+", "research projects supervised or managed"]],
       linkedin: "https://www.linkedin.com/in/dr-usman-ali-warraich-phd-post-doc-91562328/", scholar: "https://scholar.google.com/citations?user=tpg1OCsAAAAJ&hl=en",
       more: [

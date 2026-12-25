@@ -77,8 +77,8 @@
     var l = B.spots; if (!l && !tags) return;
     if (!tags) { tags = document.createElement("div"); tags.className = "tags"; tags.setAttribute("aria-hidden", "true"); l.forEach(function (p) { var b = document.createElement("b"); b.textContent = p.name; tags.appendChild(b); }); canvas.after(tags); }
     tags.style.opacity = l ? Math.max(0, Math.min(1, (l[0].k - 0.8) * 5)) : 0;
-    if (l) tags.hidden = l.length > 4 && !wide.matches; // no room for more names on a phone: they are in the list below
-    if (l) l.forEach(function (p, i) { tags.children[i].style.transform = "translate(" + p.x.toFixed(1) + "px, " + p.y.toFixed(1) + "px) translate(-50%, 25%)"; });
+    if (l) tags.hidden = l.length > 8 && !wide.matches; // no room for more names on a phone: they are in the list below
+    if (l) l.forEach(function (p, i) { tags.children[i].style.transform = "translate(" + p.x.toFixed(1) + "px, " + p.y.toFixed(1) + "px) translate(-50%, " + (p.up ? "-100%" : "25%") + ")"; });
   }
 
   /* ----- scrolling pages: position runs 1, 2, 3 ... one step per section ----- */

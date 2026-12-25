@@ -133,7 +133,7 @@ h1, h2 { font-weight: 800; font-stretch: 125%; line-height: 1; letter-spacing: -
 .others { list-style: none; padding: 0; margin-top: 16px; }
 .others a { display: inline-block; padding: 7px 0; font-size: clamp(1.1rem, 1.5vw, 1.4rem); font-weight: 700; text-decoration-thickness: 2px; text-underline-offset: 6px; }
 
-.sectors { list-style: none; padding: 0; margin-top: 20px; font-size: clamp(1.4rem, 2.2vw, 2.3rem); font-weight: 750; font-stretch: 112%; line-height: 1.25; } .sectors li { padding: 7px 0; }
+.sectors { list-style: none; padding: 0; margin-top: 20px; font-size: clamp(1.4rem, 2.2vw, 2.3rem); font-weight: 750; font-stretch: 112%; line-height: 1.25; } .sectors li { padding: 7px 0; } .sectors:has(li:nth-child(5)) { display: grid; grid-template-columns: repeat(2, auto); justify-content: start; column-gap: clamp(28px, 3.4vw, 60px); font-size: clamp(1.25rem, 1.8vw, 1.9rem); }
 
 /* real photos: listed in photos/photos.js */
 .gallery { position: relative; } .gallery[hidden] { display: none; }
@@ -313,7 +313,7 @@ footer { position: relative; z-index: 2; display: flex; justify-content: space-b
   .live .part:last-child .words { padding-top: 60vh; padding-top: 60svh; }
   .live .company .part:last-child .words { padding-top: 46vh; padding-top: 46svh; }
   /* on a phone the picture shows between the sections, and the long ones slide over it */
-  .flow.flow .box { width: auto; } .live .flow.flow { padding: 0; } .live .flow.open { padding-top: 46vh; padding-top: 46svh; } .live #cakes { min-height: 0; }
+  .flow.flow .box { width: auto; } .live .flow.flow { padding: 0; } .live .flow.open { padding-top: 46vh; padding-top: 46svh; } .live #cakes { min-height: 0; } .tags b { font-size: .78rem; }
   .live .flow .box { position: relative; background: var(--page); padding: 22px var(--edge) 44px; } .live .flow.open .box::before { content: ""; position: absolute; inset: auto 0 100%; height: 56px; background: linear-gradient(0deg, var(--page), transparent); }
   .live .flow .box::after { content: ""; position: absolute; inset: 100% 0 auto; height: 40px; background: linear-gradient(var(--page), transparent); } .side { margin-top: 18px; }
   .live .contact .part .words { padding-top: 32vh; } .live .contact .part:last-child .words { padding-top: 40vh; }
