@@ -1,5 +1,6 @@
-/* Home page, Khayyam Consultancy: data points rain down and pile up into a smooth landscape,
-   with the same data drawn as two curves on the walls behind it. js/blocks.js calls draw() while "insight" is on screen. */
+/* Two scenes for Khayyam Consultancy. "insight": data points rain down and pile up into a smooth landscape,
+   with the same data drawn as two curves on the walls behind it.
+   "net": a neural network at work, signals running from left to right. js/blocks.js calls draw() while one is on screen. */
 window.KhayyamInsight = function (gl, small) {
   "use strict";
   var A = 13, B = 11, ready = null;
@@ -76,6 +77,55 @@ window.KhayyamInsight = function (gl, small) {
     for (i = 0; i < (small ? 260 : 620); i++) { var a = Math.random() * 6.2832, q = Math.sqrt(-2 * Math.log(1 - Math.random() * 0.97)); dots.push(Math.random(), Math.random(), Math.random(), Math.random(), Math.cos(a) * q, Math.sin(a) * q); }
     ready = { land: program(LAND_V, LAND_F), wall: program(WALL_V, WALL_F), dot: program(DOT_V, DOT_F), mesh: object(d, [2], ix), strip: object(w, [2]), dots: object(dots, [4, 2]) };
   }
+  /* ----- the neural network ----- */
+  var BEAT = `
+  float beat(float x, float t){ float w = fract(t * .2) * 46. - 23.; return exp(-pow((x - w) / 2.6, 2.)); }`; // the wave that runs through the network
+  var EDGE_V = HEAD + BEAT + `
+  layout(location=0) in vec2 q; layout(location=1) in vec3 a; layout(location=2) in vec3 b; layout(location=3) in vec2 w;
+  uniform mat4 uVP; uniform vec2 uShift; uniform float uTime, uK, uRatio; out vec2 vQ; out vec2 vW; out float vB;
+  void main(){ float e = q.x, c = e * e * (3. - 2. * e); vec3 p = vec3(mix(a.x, b.x, e), mix(a.yz, b.yz, c)), n = vec3(mix(a.x, b.x, e + .02), mix(a.yz, b.yz, c + .02 * 6. * e * (1. - e)));
+    vec4 P = uVP * vec4(p.x, p.y * uK, p.z, 1.), Q = uVP * vec4(n.x, n.y * uK, n.z, 1.); vec2 d = normalize((Q.xy / Q.w - P.xy / P.w) * vec2(uRatio, 1.) + 1e-5);
+    P.xy += vec2(-d.y / uRatio, d.x) * q.y * mix(.045, .17, w.x) * 2.7; vB = beat(p.x, uTime + w.y * .5); vQ = q; vW = w; gl_Position = P; gl_Position.xy += uShift * P.w; }`;
+  var EDGE_F = HEAD + `
+  uniform float uK, uTime; in vec2 vQ, vW; in float vB; out vec4 o;
+  void main(){ float s = 1. - abs(vQ.y), run = pow(max(0., 1. - abs(fract(vQ.x - uTime * (.28 + .2 * vW.y) + vW.y * 7.) - .5) * 5.), 2.); vec3 c = mix(vec3(.22, .56, .43), vec3(.96, .74, .36), smoothstep(.6, .8, vW.x));
+    o = vec4(c * (.7 + .5 * run + .7 * vB), smoothstep(0., .6, s) * (.22 + .5 * vW.x * vW.x + .5 * run + .5 * vB) * smoothstep(.3, 1., uK)); }`;
+  var NODE_V = HEAD + BEAT + `
+  layout(location=0) in vec3 p; layout(location=1) in vec4 c; uniform mat4 uVP; uniform vec2 uShift; uniform float uTime, uK, uPx, uF, uHalo; out vec3 vC; out float vB;
+  void main(){ vB = beat(p.x, uTime); vC = c.rgb; gl_Position = uVP * vec4(p.x, p.y * uK, p.z, 1.); gl_PointSize = c.a * (1. + .16 * vB) * mix(2., 4.6, uHalo) * smoothstep(.35, 1., uK) * uF * uPx * .5 / gl_Position.w; gl_Position.xy += uShift * gl_Position.w; }`;
+  var NODE_F = HEAD + `
+  uniform float uHalo; in vec3 vC; in float vB; out vec4 o;
+  void main(){ vec2 c = gl_PointCoord * 2. - 1.; float d = dot(c, c); if (d > 1.) discard;
+    if (uHalo > .5) { o = vec4(vC, pow(1. - d, 2.5) * (.10 + .5 * vB)); return; }
+    vec3 n = vec3(c.x, -c.y, sqrt(1. - d)); float l = max(0., dot(n, normalize(vec3(-.5, .7, .6)))); vec3 k = vC * (.34 + .72 * l) + vC * vB * .3 + pow(l, 30.) * .6 + pow(1. - n.z, 3.) * .18; o = vec4(k, smoothstep(1., .93, d)); }`;
+  var FLOOR_V = HEAD + BEAT + `
+  layout(location=0) in vec2 q; uniform mat4 uVP; uniform vec2 uShift; uniform float uTime, uK, uPx, uF; out float vB; out float vA;
+  void main(){ vec2 p = q * vec2(24., 14.); vB = beat(p.x + .12 * p.y, uTime); float h = .25 * sin(p.x * .5 + uTime) * cos(p.y * .45) + vB * 1.5 - .4; gl_Position = uVP * vec4(p.x, h, p.y, 1.); gl_PointSize = (.2 + .16 * vB) * uF * uPx * .5 / gl_Position.w; vA = smoothstep(1., .55, max(abs(q.x), abs(q.y))) * uK; gl_Position.xy += uShift * gl_Position.w; }`;
+  var FLOOR_F = HEAD + `
+  in float vB, vA; out vec4 o; void main(){ vec2 c = gl_PointCoord * 2. - 1.; if (dot(c, c) > 1.) discard; o = vec4(mix(vec3(.22, .56, .43), vec3(.96, .74, .36), vB), vA * (.45 + .5 * vB)); }`;
+  var web = null;
+  function weave() {
+    var L = [[-15, 5, 3.6], [-5, 7, 2.75], [5, 7, 2.75], [15, 3, 4.6]], r = (function (s) { return function () { s = (s * 16807) % 2147483647; return s / 2147483647; }; })(4021), at, nodes = [], edges = [], floor = [], i, j;
+    at = L.map(function (l) { var o = []; for (var q = 0; q < l[1]; q++) o.push([l[0], 10.4 + (q - (l[1] - 1) / 2) * l[2], ((q % 2) - 0.5) * 4.4]); return o; });
+    at.forEach(function (l, n) { var c = [[0.55, 0.76, 0.92], [0.90, 0.96, 0.93], [0.90, 0.96, 0.93], [0.96, 0.72, 0.32]][n]; l.forEach(function (p) { nodes.push(p[0], p[1], p[2], c[0], c[1], c[2], n === 3 ? 1.5 : 1.1); }); });
+    for (i = 0; i < 3; i++) at[i].forEach(function (a) { at[i + 1].forEach(function (b) {
+      var w = r(), v = r(), n = 16; for (j = 0; j < n; j++) [[j, -1], [j + 1, -1], [j, 1], [j, 1], [j + 1, -1], [j + 1, 1]].forEach(function (k) { edges.push(k[0] / n, k[1], a[0], a[1], a[2], b[0], b[1], b[2], w, v); });
+    }); });
+    for (i = 0; i <= 64; i++) for (j = 0; j <= 30; j++) floor.push(i / 32 - 1, j / 15 - 1);
+    web = { edge: program(EDGE_V, EDGE_F), node: program(NODE_V, NODE_F), floor: program(FLOOR_V, FLOOR_F), edges: object(edges, [2, 3, 3, 2]), nodes: object(nodes, [3, 4]), dots: object(floor, [2]) };
+  }
+  function net(o) {
+    var k = Math.max(0, Math.min(1, (o.k - 0.35) / 0.65)); if (!k) return; if (!web) weave(); k = k * k * (3 - 2 * k);
+    function use(p) {
+      gl.useProgram(p.P); var U = p.U; gl.uniformMatrix4fv(U.uVP, false, o.vp); gl.uniform2f(U.uShift, o.shift[0], o.shift[1]); gl.uniform1f(U.uK, k); if (U.uTime) gl.uniform1f(U.uTime, o.still ? 2.9 : o.time);
+      if (U.uPx) gl.uniform1f(U.uPx, o.px); if (U.uF) gl.uniform1f(U.uF, o.f); if (U.uRatio) gl.uniform1f(U.uRatio, gl.canvas.width / gl.canvas.height); return U;
+    }
+    gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+    use(web.floor); gl.bindVertexArray(web.dots.v); gl.drawArrays(gl.POINTS, 0, web.dots.n);
+    use(web.edge); gl.bindVertexArray(web.edges.v); gl.drawArrays(gl.TRIANGLES, 0, web.edges.n);
+    var U = use(web.node); gl.bindVertexArray(web.nodes.v); gl.uniform1f(U.uHalo, 1); gl.drawArrays(gl.POINTS, 0, web.nodes.n);
+    gl.depthMask(true); gl.uniform1f(U.uHalo, 0); gl.drawArrays(gl.POINTS, 0, web.nodes.n); gl.disable(gl.BLEND); gl.enable(gl.CULL_FACE);
+  }
   function draw(o) {
     if (!ready) build();
     var k = Math.max(0, Math.min(1, (o.k - 0.35) / 0.65)); if (!k) return; k = k * k * (3 - 2 * k);
@@ -90,5 +140,5 @@ window.KhayyamInsight = function (gl, small) {
     use(ready.dot); gl.bindVertexArray(ready.dots.v); gl.drawArrays(gl.POINTS, 0, ready.dots.n);
     gl.disable(gl.BLEND); gl.enable(gl.CULL_FACE);
   }
-  return { draw: draw };
+  return { draw: draw, net: net };
 };

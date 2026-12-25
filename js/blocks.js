@@ -244,19 +244,10 @@
       return s;
     },
 
+    // drawn by js/insight.js as well
     net: function () {
-      // a small neural network: numbers go in on the left, an answer comes out on the right
-      var s = new Shape(), r = rng(12), A = hex("--consultancy-dark"), B = hex("--consultancy"), i, j, k;
-      var L = [[-15, 5, 3.6], [-5, 7, 2.75], [5, 7, 2.75], [15, 3, 4.6]], at = L.map(function (l) { var o = []; for (var q = 0; q < l[1]; q++) o.push([l[0], 10.4 + (q - (l[1] - 1) / 2) * l[2], ((q % 2) - 0.5) * 2.4]); return o; });
-      at.forEach(function (l, n) { l.forEach(function (p, q) {
-        var col = n === 0 ? SKY : n === 3 ? GOLD : WHITE, R = n === 3 ? 1.35 : 1.05, u = 0.42 * (small ? 1.2 : 0.9), m = Math.ceil(R / u);
-        for (var a = -m; a <= m; a++) for (var b = -m; b <= m; b++) for (var c = -m; c <= m; c++) { var d = Math.hypot(a, b, c) * u; if (d <= R && d > R - u * 1.1) s.add(p[0] + a * u, p[1] + b * u, p[2] + c * u, u, u, u, col, 4 + (n * 0.28) % 1); }
-      }); });
-      for (i = 0; i < 3; i++) at[i].forEach(function (p) { at[i + 1].forEach(function (q) {
-        var w = r(), strong = w > 0.8, th = strong ? 0.24 : 0.12, n = small ? 7 : 14, c = strong ? GOLD : mix3(B, A, 0.35 + w * 0.6);
-        for (k = 1; k < n; k++) { var t = 0.07 + 0.86 * k / n; s.add(mix(p[0], q[0], t), mix(p[1], q[1], t), mix(p[2], q[2], t), th * 2, th, th, c, 4 + ((i + t) * 0.28) % 1); }
-      }); });
-      for (i = 0; i < 40; i++) for (j = 0; j < 24; j++) { var h = r() < 0.16 ? 0.3 + r() * 1.1 : 0.12; s.add((i - 19.5) * 1.05, h / 2, (j - 11.5) * 1.05, 0.5, h, 0.5, mix3(B, A, r() * 0.7)); }
+      var s = new Shape(), r = rng(12);
+      for (var i = 0; i < 900; i++) s.add((r() - 0.5) * 34, 2 + r() * 16, (r() - 0.5) * 6, 0, 0, 0, SKY);
       return s;
     },
 
@@ -477,6 +468,8 @@
       gl.uniform1i(U.uShadow, 0); gl.enable(gl.CULL_FACE); gl.depthMask(true); gl.enable(gl.DEPTH_TEST);
       gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, N); if (up) floors();
       var data = insight ? near(a, b, t, "insight") : 0;
+      var web = insight ? near(a, b, t, "net") : 0;
+      if (web) insight.net({ vp: M, shift: me.shift, k: web, time: o.time, still: o.still, px: canvas.height, f: f });
       if (data) insight.draw({ vp: M, shift: me.shift, k: data, time: o.time, still: o.still, px: canvas.height, f: f });
       var powder = flour ? near(a, b, t, "flour") : 0;
       if (powder) flour.draw({ vp: M, shift: me.shift, shade: sh, k: powder, time: o.time, still: o.still, px: canvas.height, f: f });

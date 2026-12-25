@@ -155,6 +155,13 @@
     if (stage !== inkNow) { inkNow = stage; root.dataset.on = stage; }
   }
 
+  // is a plain section (one without a picture behind it) filling the whole screen?
+  var plain = [].slice.call(document.querySelectorAll("main > section:not([data-stage]):not(.gallery)")), top = document.querySelector("header"), over = false, tick = 0;
+  function covered() {
+    if (plain.length && tick++ % 12 === 0) over = plain.some(function (s) { var r = s.getBoundingClientRect(), h = top.getBoundingClientRect().bottom; return r.height && r.top <= h + 1 && r.bottom >= innerHeight; });
+    return over;
+  }
+
   var hubShift = [0, 0], hubZoom = 1;
   function layout() {
     B.shift = wide.matches ? [0.42, 0] : [0, 0.36];
@@ -213,6 +220,7 @@
     if (still && !dirty && !moving) return;
     if (!still) time += dt;
     ptr[0] += (aim[0] - ptr[0]) * 0.08; ptr[1] += (aim[1] - ptr[1]) * 0.08; push += (pushAim - push) * 0.08;
+    if (!still && covered()) return; // nothing of the picture shows
     var sx = B.shift, sz = B.zoom;
     if (c) { B.shift = [sx[0] + (hubShift[0] - sx[0]) * c, sx[1] + (hubShift[1] - sx[1]) * c]; B.zoom = sz + (hubZoom - sz) * c; }
     B.draw(a, b, t, { time: time, ptr: still ? [0, 0] : ptr, raw: aim, push: still ? 0 : push, still: still });
