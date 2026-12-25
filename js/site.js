@@ -229,6 +229,9 @@
   addEventListener("pointercancel", function () { pushAim = 0; });
   document.addEventListener("pointerleave", function () { pushAim = 0; });
   addEventListener("resize", layout); wide.addEventListener("change", layout);
+  if (spot && window.ResizeObserver) { // the space for the logo changes when the font arrives and when the menu closes up
+    var watch = new ResizeObserver(layout); watch.observe(spot); watch.observe(document.body);
+  }
 
   // company logos lean towards the pointer
   [].slice.call(document.querySelectorAll(".hub a[data-hub], .others a")).forEach(function (a) {
